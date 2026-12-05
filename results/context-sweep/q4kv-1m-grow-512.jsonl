@@ -1,0 +1,1 @@
+{"server_context": 1048576, "target": 524288, "arm": "initial", "actual": null, "cached": null, "out": null, "ttft_s": null, "wall_s": 1.953, "decode_tps": null, "decode_ms": null, "prefill_tps": null, "needle": false, "error": "RuntimeError: {'type': 'server_error', 'message': 'the K/V cannot grow to this prompt: no VRAM is left'}"}

@@ -1,0 +1,5 @@
+{"server_context": 524288, "target": 32768, "actual": 32652, "cached": 0, "out": 256, "ttft_s": 31.795, "wall_s": 35.899, "decode_tps": 62.0, "decode_ms": 4125.9, "prefill_tps": 1029.6, "needle": true, "error": null}
+{"server_context": 524288, "target": 65536, "actual": 65098, "cached": 16384, "out": 256, "ttft_s": 38.218, "wall_s": 42.889, "decode_tps": 54.6, "decode_ms": 4692.4, "prefill_tps": 1277.3, "needle": true, "error": null}
+{"server_context": 524288, "target": 131072, "actual": 131135, "cached": 49152, "out": 256, "ttft_s": 71.99, "wall_s": 76.356, "decode_tps": 58.3, "decode_ms": 4389.4, "prefill_tps": 1140.9, "needle": true, "error": null}
+{"server_context": 524288, "target": 262144, "actual": 262134, "cached": 114688, "out": 256, "ttft_s": 151.544, "wall_s": 156.762, "decode_tps": 48.9, "decode_ms": 5239.4, "prefill_tps": 974.3, "needle": true, "error": null}
+{"server_context": 524288, "target": 524288, "actual": null, "cached": null, "out": null, "ttft_s": null, "wall_s": 0.262, "decode_tps": null, "decode_ms": null, "prefill_tps": null, "needle": false, "error": "HTTPError: HTTP Error 400: Bad Request"}

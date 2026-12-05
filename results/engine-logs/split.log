@@ -1,0 +1,13 @@
+64 tensors
+192 tensors
+256 tensors
+384 tensors
+448 tensors
+512 tensors
+576 tensors
+640 tensors
+704 tensors
+768 tensors
+896 tensors
+960 tensors
+wrote $QWEN4_ROOT/model/trunk40.gguf: 1021 tensors, trunk 40 (+1 MTP left out), 320 splits

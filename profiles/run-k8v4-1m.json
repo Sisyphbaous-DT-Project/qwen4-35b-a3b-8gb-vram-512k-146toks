@@ -1,0 +1,59 @@
+{
+  "exe": "@STRATA_ROOT@/build-q4lite/strata",
+  "args": [
+    "--pack",
+    "@MODEL_ROOT@/pack-trunk40",
+    "--native",
+    "@MODEL_ROOT@/trunk40.gguf",
+    "--native-dense-gguf",
+    "@MODEL_ROOT@/trunk40.gguf",
+    "--ple-gguf",
+    "@MODEL_ROOT@/engram-iq4-nl.gguf",
+    "--ple-io",
+    "mmap",
+    "--expert-profile",
+    "@MODEL_ROOT@/expert-profile.bin",
+    "--expert-cache",
+    "auto",
+    "--prefill",
+    "2048",
+    "--max-context",
+    "1048576",
+    "--kv",
+    "k8v4",
+    "--kv-resident",
+    "20480",
+    "--kv-grow",
+    "--vram-reserve-mib",
+    "1280",
+    "--suffix-draft",
+    "3",
+    "--lookup-max-t",
+    "8",
+    "--draft-model",
+    "@MODEL_ROOT@/dflash2-q4.pack",
+    "--draft-conf",
+    "0.8",
+    "--conversation-cache-mib",
+    "0"
+  ],
+  "gpu": [
+    0
+  ],
+  "host": "127.0.0.1",
+  "port": 18080,
+  "env": {
+    "STRATA_NO_ARENA_THP": "1",
+    "STRATA_DF2_HEAD": "native"
+  },
+  "tokenizer": "@MODEL_ROOT@/pack-trunk40/tokenizer",
+  "drafting": "dflash2",
+  "log": "@MODEL_ROOT@/runtime/run-k8v4-1m.log",
+  "model_name": "Qwen4-35B-A3B-UD-IQ2_XXS",
+  "dflash2": {
+    "pack": "@MODEL_ROOT@/dflash2-q4.pack",
+    "family": "qwen4",
+    "tap": "block-input"
+  },
+  "backend": "cuda"
+}

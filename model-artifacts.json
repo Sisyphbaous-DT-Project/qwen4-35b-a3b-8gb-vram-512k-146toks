@@ -1,0 +1,46 @@
+{
+  "upstream_model_licence": "Apache-2.0",
+  "artifacts": [
+    {
+      "name": "Qwen4 UD-IQ2_XXS shard 1",
+      "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+      "path": "UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+      "size_bytes": 11876524128,
+      "sha256": "514843cfeff9b3d621db01b91ede4607b8796b2a3ad84a22120914bbc1cfa295"
+    },
+    {
+      "name": "Qwen4 IQ4_NL Engram shard 2",
+      "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+      "path": "UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf",
+      "size_bytes": 11520258240,
+      "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+    },
+    {
+      "name": "Qwen4 DFlash2 checkpoint",
+      "repository": "RadixArk/Qwen4-35B-A3B-Dflash2",
+      "path": "model.safetensors",
+      "size_bytes": 790326352,
+      "sha256": "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d"
+    },
+    {
+      "name": "Qwen4 DFlash2 config",
+      "repository": "RadixArk/Qwen4-35B-A3B-Dflash2",
+      "path": "config.json",
+      "size_bytes": 2072,
+      "sha256": "62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f"
+    },
+    {
+      "name": "Qwen4 MTP sidecar for the standalone comparison",
+      "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+      "path": "MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf",
+      "size_bytes": 2006805984,
+      "sha256": "397b01d27efe1fc0f3f53bafb33f9d4f065cb1c22d7e4b5d042823e03b571f89"
+    },
+    {
+      "name": "DFlash2 Q4_0 runtime pack",
+      "repository": "generated locally with Strata tools/dflash2_pack.py --q4_0",
+      "size_bytes": 405419008,
+      "sha256": "0396fbc9a0569ec33e3890408491ccb1dc7e5c2fc5e771a58763293beed21d29"
+    }
+  ]
+}

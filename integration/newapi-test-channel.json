@@ -1,0 +1,17 @@
+{
+  "mode": "single",
+  "channel": {
+    "name": "test-qwen4-35b-a3b-ud-iq2-xxs-dflash2",
+    "type": 1,
+    "group": "test",
+    "status": 1,
+    "priority": 100,
+    "weight": 0,
+    "auto_ban": 0,
+    "base_url": "http://127.0.0.1:3147",
+    "key": "<STRATA_API_KEY>",
+    "models": "qwen4-35b-a3b-ud-iq2-xxs-dflash2",
+    "test_model": "qwen4-35b-a3b-ud-iq2-xxs-dflash2",
+    "model_mapping": "{\"qwen4-35b-a3b-ud-iq2-xxs-dflash2\":\"Qwen4-35B-A3B-UD-IQ2_XXS\"}"
+  }
+}

@@ -1,0 +1,168 @@
+[strata] 2026-12-05 01:17:01 engine started: $QWEN4_ROOT/build-q4lite/strata --serve --pack $QWEN4_ROOT/model/pack-trunk40 --native $QWEN4_ROOT/model/trunk40.gguf --native-dense-gguf $QWEN4_ROOT/model/trunk40.gguf --ple-gguf $QWEN4_ROOT/model/engram-iq4-nl.gguf --ple-io mmap --expert-profile $QWEN4_ROOT/model/expert-profile.bin --expert-cache auto --prefill 4096 --max-context 262144 --kv int8 --kv-resident 32768 --kv-grow --suffix-draft 0 --lookup-max-t 0 --spec 0 --vram-reserve-mib 512
+strata: sm_89 (Ada): 17 speed switches on by default (STRATA_SM89_PERF=0 turns them off, as does STRATA_DEFAULTS=026; a switch you set is kept; ADAPT_FETCH is on because this card has 16 GiB of memory or less, it does not give bit-for-bit the same text, STRATA_ADAPT_FETCH=0 turns it off): ADAPT_LAG ATTN_DAILY GR_UP75 GU_SWIGLU QSA_ROWS B6_MMVQ_ROWS HC_UPMIX Q80_ROWS1 EXP_MODE SIDE_MIXER DEQUANT_SIDE LFUSE PLE_COMPACT PLE_COPY_STREAM PREFILL_CPU_SHARE_NT PREFILL_CPU_SHARE_MAX ADAPT_FETCH
+strata generate: memory guard: limit 23.5 GiB (source: meminfo), current 1.2 GiB, reclaimable cache credited 0.0 GiB; available 22.3 GiB (MemAvailable 22.3 GiB), floor 2560 MiB
+strata generate: layer 0's experts are IQ2_XXS/IQ2_XS (ggml types 16/17), which this engine has no GPU kernels for
+[strata] 2026-12-05 01:41:06 engine started: $QWEN4_ROOT/build-q4lite/strata --serve --pack $QWEN4_ROOT/model/pack-trunk40 --native $QWEN4_ROOT/model/trunk40.gguf --native-dense-gguf $QWEN4_ROOT/model/trunk40.gguf --ple-gguf $QWEN4_ROOT/model/engram-iq4-nl.gguf --ple-io mmap --expert-profile $QWEN4_ROOT/model/expert-profile.bin --expert-cache auto --prefill 4096 --max-context 262144 --kv int8 --kv-resident 32768 --kv-grow --suffix-draft 0 --lookup-max-t 0 --spec 0 --vram-reserve-mib 512
+strata: sm_89 (Ada): 17 speed switches on by default (STRATA_SM89_PERF=0 turns them off, as does STRATA_DEFAULTS=026; a switch you set is kept; ADAPT_FETCH is on because this card has 16 GiB of memory or less, it does not give bit-for-bit the same text, STRATA_ADAPT_FETCH=0 turns it off): ADAPT_LAG ATTN_DAILY GR_UP75 GU_SWIGLU QSA_ROWS B6_MMVQ_ROWS HC_UPMIX Q80_ROWS1 EXP_MODE SIDE_MIXER DEQUANT_SIDE LFUSE PLE_COMPACT PLE_COPY_STREAM PREFILL_CPU_SHARE_NT PREFILL_CPU_SHARE_MAX ADAPT_FETCH
+strata generate: memory guard: limit 23.5 GiB (source: meminfo), current 1.2 GiB, reclaimable cache credited 0.0 GiB; available 22.3 GiB (MemAvailable 22.3 GiB), floor 2560 MiB
+strata generate: layer 24's experts are IQ2_XS/IQ2_S (ggml types 17/22), which this engine has no GPU kernels for
+[strata] 2026-12-05 01:47:23 engine started: $QWEN4_ROOT/build-q4lite/strata --serve --pack $QWEN4_ROOT/model/pack-trunk40 --native $QWEN4_ROOT/model/trunk40.gguf --native-dense-gguf $QWEN4_ROOT/model/trunk40.gguf --ple-gguf $QWEN4_ROOT/model/engram-iq4-nl.gguf --ple-io mmap --expert-profile $QWEN4_ROOT/model/expert-profile.bin --expert-cache auto --prefill 4096 --max-context 262144 --kv int8 --kv-resident 32768 --kv-grow --suffix-draft 0 --lookup-max-t 0 --spec 0 --vram-reserve-mib 512
+strata: sm_89 (Ada): 17 speed switches on by default (STRATA_SM89_PERF=0 turns them off, as does STRATA_DEFAULTS=026; a switch you set is kept; ADAPT_FETCH is on because this card has 16 GiB of memory or less, it does not give bit-for-bit the same text, STRATA_ADAPT_FETCH=0 turns it off): ADAPT_LAG ATTN_DAILY GR_UP75 GU_SWIGLU QSA_ROWS B6_MMVQ_ROWS HC_UPMIX Q80_ROWS1 EXP_MODE SIDE_MIXER DEQUANT_SIDE LFUSE PLE_COMPACT PLE_COPY_STREAM PREFILL_CPU_SHARE_NT PREFILL_CPU_SHARE_MAX ADAPT_FETCH
+strata generate: memory guard: limit 23.5 GiB (source: meminfo), current 1.2 GiB, reclaimable cache credited 0.0 GiB; available 22.3 GiB (MemAvailable 22.3 GiB), floor 2560 MiB
+strata generate: PCIe probe: 13.4 GB/s host->device (best of 13.3 13.3 13.4 13.2) -> pcie_frac 0.37 (default 0.55)
+strata generate: $QWEN4_ROOT/model/pack-trunk40 is a native (IQ) pack: it needs --native SHARD1, --spec T (T >= 2) and --prefill CHUNK
+[strata] 2026-12-05 01:48:11 engine started: $QWEN4_ROOT/build-q4lite/strata --serve --pack $QWEN4_ROOT/model/pack-trunk40 --native $QWEN4_ROOT/model/trunk40.gguf --native-dense-gguf $QWEN4_ROOT/model/trunk40.gguf --ple-gguf $QWEN4_ROOT/model/engram-iq4-nl.gguf --ple-io mmap --expert-profile $QWEN4_ROOT/model/expert-profile.bin --expert-cache auto --prefill 4096 --max-context 262144 --kv int8 --kv-resident 32768 --kv-grow --suffix-draft 0 --lookup-max-t 0 --spec 2 --vram-reserve-mib 512
+strata: sm_89 (Ada): 17 speed switches on by default (STRATA_SM89_PERF=0 turns them off, as does STRATA_DEFAULTS=026; a switch you set is kept; ADAPT_FETCH is on because this card has 16 GiB of memory or less, it does not give bit-for-bit the same text, STRATA_ADAPT_FETCH=0 turns it off): ADAPT_LAG ATTN_DAILY GR_UP75 GU_SWIGLU QSA_ROWS B6_MMVQ_ROWS HC_UPMIX Q80_ROWS1 EXP_MODE SIDE_MIXER DEQUANT_SIDE LFUSE PLE_COMPACT PLE_COPY_STREAM PREFILL_CPU_SHARE_NT PREFILL_CPU_SHARE_MAX ADAPT_FETCH
+strata generate: memory guard: limit 23.5 GiB (source: meminfo), current 1.2 GiB, reclaimable cache credited 0.0 GiB; available 22.3 GiB (MemAvailable 22.3 GiB), floor 2560 MiB
+strata generate: PCIe probe: 13.3 GB/s host->device (best of 13.2 13.3 13.3 13.3) -> pcie_frac 0.37 (default 0.55)
+strata generate: native pack: $QWEN4_ROOT/model/pack-trunk40 experts (largest blob 1.07 MB), token embedding IQ4_NL in mapped host memory (273 MiB, 0.4 s)
+strata generate: 132 MiB of weights loaded from $QWEN4_ROOT/model/pack-trunk40 in 0.1 s (412 canonical tensors skipped: served natively)
+strata: STRATA_HC_Q8=1: 0.34 GiB of Q8_0 hyper-connection projections for the verify read
+strata generate: 496 native projection matrices, 1289.56 MiB of weights, in 1.4 s
+strata generate: profile $QWEN4_ROOT/model/expert-profile.bin: 10240 ranked pairs, built for 10240 slots
+strata generate: --kv-grow is off (one GPU, a profile, the whole K/V in VRAM, every expert in RAM, no --batch, --vram-elastic or --peer-device)
+strata: KV streaming: the host copy is pinned with cudaHostRegister
+strata generate: KV streaming: 32768 of 262144 cells per QSA layer in VRAM, the K/V in 2.58 GiB of pinned RAM
+strata generate: PLE on, table 160003584 rows of $QWEN4_ROOT/model/engram-iq4-nl.gguf
+strata generate: experimental native Q5_K head, 349634560 bytes, in 0.2 s
+strata generate: GPU 0: NVIDIA GeForce RTX 4070 Laptop GPU, compute capability 8.9
+strata generate: expert arena read through the file cache (buffered (not Windows))
+strata generate: expert arena: cudaHostRegister PORTABLE ok; MAP_HUGETLB unavailable (needed 4441 2 MiB pages, vm.nr_hugepages=0); transparent huge pages skipped (STRATA_NO_ARENA_THP)
+strata generate: loaded 8.67 GiB at 0.72 GiB/s
+strata generate: GPU host-callback thread started before host-core pinning
+strata generate: CPU pool tasks/phase: 24 (automatic), participating threads: 8
+strata generate: CPU pool: 7 workers by default (8 physical cores, 16 logical processors; bounded by every physical core but the host's)
+strata generate: 7 pool workers on logical processors 2,4,6,8,10,12,14, the host thread on 0 (draining too) (--host-core first)
+strata generate: CPU workers on logical processors 2,4,...,14 (7 workers, one per physical core; host on 0)
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs 1 (off at start; a request's aux_cpus=1 turns it on)
+strata prefill: warmed the BF16 and FP16 GEMM libraries on GPU 0 in 18094 ms (STRATA_PREFILL_WARM=0 skips)
+strata generate: expert cache auto: 3.57 GiB free, 512 MiB reserved (+0 MiB for the draft head, +256 MiB for what is allocated after the cache) -> 3325 slots
+strata generate: only 233 MiB free once the slots are written (need 768 MiB: reserve 512 MiB + 256 MiB post-cache); shrinking the expert cache
+strata generate: expert cache 2635 slots, 2.23 GiB of VRAM; policy is
+strata generate: the GPU computes the experts in the cache; it rounds differently from the CPU,
+                 so a reply can differ slightly from a run without the cache (same quality:
+                 bench/results/2026-09-27-cache-parity).
+                 PROFILE, ranked by routing frequency, no eviction.
+strata generate: pre-filled 2635 of 2635 slots from the profile in 0.3 s (8377 MB/s); slot 0 verified
+strata generate: R4 hit path ON - resident experts are computed on the GPU
+strata generate: 7 expert-pool workers + the host thread
+strata generate: session is up (engine 0.1.73)
+strata generate: token graph hit path: 2635 resident experts, decided on the device
+prefill: CPU share rule: the card's link reads 13.3 GB/s and 7605 of 10240 experts are not on it (6.9 GB, a stream floor of 520 ms), 7 pool workers: chunks up to 3072 tokens take the share, experts of up to 8 tokens go to the CPU. STRATA_PREFILL_CPU_SHARE_AUTO=0 keeps 3,072 and 8; STRATA_PREFILL_CPU_SHARE_MAX / _NT set them by hand.
+prefill: the CPU share is ON by default for prompt chunks up to 6144 tokens (the idle CPU takes some of the experts the GPU would stream; answers can differ slightly from 0.1.40.3, mean KL ~0.004 below 1024 tokens, ~0.011 at 1-3K). STRATA_PREFILL_CPU_SHARE=0 turns it off, STRATA_PREFILL_CPU_SHARE_MAX=1024 keeps the old limit.
+strata: prompt kernels: every chunk runs 40 of 40 layers on the FP16 path.
+strata serve: the prompt path borrows 1803 CUDA0 cache slots (1.53 GiB)
+strata hc: CUDA0: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 0 for the earlier ones)
+strata verify: window up to 2 tokens, 25.2 MiB of device buffers
+strata serve: conversation cache sized from the free RAM: 2560 MiB for up to 4 parked conversations, so an agent's next turn reuses its prompt (--conversation-cache-mib N sets it, 0 turns it off)
+strata serve: conversation cache: no SSD tier: no data folder (--pack is not under <data>/packs; --conversation-spill-dir sets one)
+strata serve: PCIe share: start 0.20 from 7 pool workers (assumed 28 GB/s of expert bytes) and the 13.3 GB/s link (was 0.37)
+strata serve: #4870 mid-coverage expert cache (2635 of 10240 slots, 25.7%): adaptive defaults every 4 -> 2, swaps 96 -> 192, decay 0.70 -> 0.92
+strata serve: STRATA_ADAPT_FETCH=2: the PCIe share takes each layer's most-routed misses and admits those routed >= 1.00 and 0.50 more than a resident one; the tier's own copies are off
+strata serve: adaptive overlap: off: not with STRATA_ADAPT_LAG / STRATA_ADAPT_NOWAIT
+strata serve: the adaptive tier's evictions reach the device's table before the next window (STRATA_ADAPT_EVICT_SYNC=0: when its copies land)
+strata serve: 824 MiB of VRAM free with everything loaded
+strata serve: after the expert cache was written 827 MiB were free; 3 MiB were taken since (priced: 0 MiB of draft head and buffers + 256 MiB for the rest), 3 MiB of it for the rest
+strata verify: capturing the 1-token window (800 MiB of VRAM free)
+strata verify: captured the 1-token window (upload no error, sync no error) in 1993.3 ms
+strata verify: capturing the 2-token window (726 MiB of VRAM free)
+strata verify: captured the 2-token window (upload no error, sync no error) in 289.6 ms
+strata serve: window warm-up: ms per width 1:207 2:93, total 2585 ms
+strata serve: PCIe share: the CPU pool takes 127 us per missed expert (7.2 GB/s of expert bytes), the link 13.3 GB/s -> pcie_frac 0.70 (was 0.20; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the start-up rule)
+strata serve: prompt 28 tokens = 0 reused + 28 read in 926 ms (30.2 tok/s), 23 generated in 730 ms (31.5 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 71.4% (5002 hits / 7008 lookups); 352 more read by the GPU over PCIe or from another GPU (4.8% of all 7360 routed)
+strata serve: KV streaming: 96.15% of 3380 block reads hit VRAM, 0.5 MiB read from RAM
+strata serve: conversation cache: parked 50 tokens in 19.9 ms; parked=1 bytes=132978060 evictions=0 snapshot_bytes=132978060 reused_kv_bytes=0
+strata serve: prompt 45 tokens = 0 reused + 45 read in 860 ms (52.3 tok/s), 24 generated in 684 ms (35.1 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 84.0% (5513 hits / 6560 lookups); 1120 more read by the GPU over PCIe or from another GPU (14.6% of all 7680 routed)
+strata serve: KV streaming: 97.22% of 6120 block reads hit VRAM, 0.7 MiB read from RAM
+strata serve: conversation cache: parked 68 tokens in 187.4 ms; parked=2 bytes=266150820 evictions=0 snapshot_bytes=133172760 reused_kv_bytes=0
+strata prefill: QSA layers: norm + rope in one pass on, attention gate in the attention epilogue off
+strata serve: prompt 271 tokens = 0 reused + 271 read in 3237 ms (83.7 tok/s), 1 generated in 23 ms (43.7 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 88.9% (263 hits / 296 lookups); 24 more read by the GPU over PCIe or from another GPU (7.5% of all 320 routed)
+strata serve: KV streaming: 79.88% of 3380 block reads hit VRAM, 2.7 MiB read from RAM
+strata serve: conversation cache: parked 271 tokens in 186.9 ms; parked=3 bytes=401735536 evictions=0 snapshot_bytes=135584716 reused_kv_bytes=0
+strata serve: prompt 917 tokens = 0 reused + 917 read in 4711 ms (194.7 tok/s), 1 generated in 21 ms (47.3 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 92.1% (290 hits / 315 lookups); 5 more read by the GPU over PCIe or from another GPU (1.6% of all 320 routed)
+strata serve: KV streaming: 79.93% of 11460 block reads hit VRAM, 9.3 MiB read from RAM
+strata serve: conversation cache: parked 917 tokens in 260.9 ms; parked=4 bytes=544997740 evictions=0 snapshot_bytes=143262204 reused_kv_bytes=0
+strata serve: prompt 1028 tokens = 0 reused + 1028 read in 1898 ms (541.7 tok/s), 8 generated in 221 ms (36.3 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 82.5% (1759 hits / 2132 lookups); 428 more read by the GPU over PCIe or from another GPU (16.7% of all 2560 routed)
+strata serve: KV streaming: 91.63% of 30930 block reads hit VRAM, 10.4 MiB read from RAM
+strata serve: conversation cache: parked 1035 tokens in 107.4 ms; parked=4 bytes=556656240 evictions=1 snapshot_bytes=144636560 reused_kv_bytes=0
+strata serve: PCIe share: the CPU pool takes 191 us per missed expert (4.8 GB/s of expert bytes), the link 13.3 GB/s -> pcie_frac 0.80 (was 0.70; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the start-up rule)
+strata serve: PCIe share: the CPU pool takes 109 us per missed expert (8.3 GB/s of expert bytes), the link 13.3 GB/s -> pcie_frac 0.65 (was 0.80; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the start-up rule)
+strata serve: prompt 62 tokens = 0 reused + 62 read in 1100 ms (56.4 tok/s), 100 generated in 2293 ms (43.6 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 88.0% (25381 hits / 28851 lookups); 3149 more read by the GPU over PCIe or from another GPU (9.8% of all 32000 routed)
+strata serve: KV streaming: 98.77% of 33210 block reads hit VRAM, 1.7 MiB read from RAM
+strata serve: conversation cache: parked 161 tokens in 45.2 ms; parked=4 bytes=557788200 evictions=2 snapshot_bytes=134304720 reused_kv_bytes=0
+strata serve: prompt 54 tokens = 0 reused + 54 read in 936 ms (57.7 tok/s), 100 generated in 2175 ms (46.0 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 88.1% (26449 hits / 30020 lookups); 1980 more read by the GPU over PCIe or from another GPU (6.2% of all 32000 routed)
+strata serve: KV streaming: 98.70% of 30030 block reads hit VRAM, 1.6 MiB read from RAM
+strata serve: conversation cache: parked 153 tokens in 75.7 ms; parked=4 bytes=556413420 evictions=3 snapshot_bytes=134209936 reused_kv_bytes=0
+strata serve: prompt 57 tokens = 0 reused + 57 read in 991 ms (57.5 tok/s), 100 generated in 2144 ms (46.6 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 88.1% (26426 hits / 30002 lookups); 1998 more read by the GPU over PCIe or from another GPU (6.2% of all 32000 routed)
+strata serve: KV streaming: 98.75% of 31200 block reads hit VRAM, 1.6 MiB read from RAM
+strata serve: conversation cache: parked 156 tokens in 75.7 ms; parked=4 bytes=547366296 evictions=4 snapshot_bytes=134215080 reused_kv_bytes=0
+strata serve: prompt 4020 tokens = 0 reused + 4020 read in 9487 ms (423.7 tok/s), 24 generated in 542 ms (44.3 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 88.3% (6386 hits / 7230 lookups); 450 more read by the GPU over PCIe or from another GPU (5.9% of all 7680 routed)
+strata serve: KV streaming: 93.61% of 143780 block reads hit VRAM, 37.0 MiB read from RAM
+strata serve: conversation cache: parked 4043 tokens in 110.5 ms; parked=4 bytes=583005016 evictions=5 snapshot_bytes=180275280 reused_kv_bytes=0
+strata serve: prompt 16058 tokens = 0 reused + 16058 read in 12956 ms (1239.4 tok/s), 24 generated in 583 ms (41.2 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 94.2% (7137 hits / 7573 lookups); 107 more read by the GPU over PCIe or from another GPU (1.4% of all 7680 routed)
+strata serve: KV streaming: 87.55% of 143780 block reads hit VRAM, 72.1 MiB read from RAM
+strata serve: conversation cache: parked 16081 tokens in 320.9 ms; parked=4 bytes=771625480 evictions=6 snapshot_bytes=322925184 reused_kv_bytes=0
+strata serve: prompt 546 tokens = 0 reused + 546 read in 3651 ms (149.6 tok/s), 20 generated in 433 ms (46.2 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 86.5% (5152 hits / 5954 lookups); 446 more read by the GPU over PCIe or from another GPU (7.0% of all 6400 routed)
+strata serve: KV streaming: 95.74% of 33300 block reads hit VRAM, 5.7 MiB read from RAM
+strata serve: prompt 5005 tokens = 565 reused + 4440 read in 12651 ms (351.0 tok/s), 64 generated in 1342 ms (47.7 tok/s), drafts accepted 0 of 0, 2 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 90.0% (17588 hits / 19553 lookups); 927 more read by the GPU over PCIe or from another GPU (4.5% of all 20480 routed)
+strata serve: KV streaming: 97.00% of 382480 block reads hit VRAM, 46.3 MiB read from RAM
+strata serve: prompt 6539 tokens = 5068 reused + 1471 read in 5040 ms (291.8 tok/s), 64 generated in 1042 ms (61.4 tok/s), drafts accepted 0 of 0, 3 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 90.5% (17731 hits / 19583 lookups); 897 more read by the GPU over PCIe or from another GPU (4.4% of all 20480 routed)
+strata serve: KV streaming: 97.87% of 731660 block reads hit VRAM, 62.8 MiB read from RAM
+strata serve: prompt 9834 tokens = 6602 reused + 3232 read in 5550 ms (582.4 tok/s), 64 generated in 1123 ms (57.0 tok/s), drafts accepted 0 of 0, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 90.9% (17747 hits / 19526 lookups); 954 more read by the GPU over PCIe or from another GPU (4.7% of all 20480 routed)
+strata serve: KV streaming: 97.89% of 1080840 block reads hit VRAM, 91.9 MiB read from RAM
+strata serve: prompt 11966 tokens = 9897 reused + 2069 read in 4177 ms (495.3 tok/s), 64 generated in 981 ms (65.3 tok/s), drafts accepted 0 of 0, 5 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 92.4% (18361 hits / 19863 lookups); 617 more read by the GPU over PCIe or from another GPU (3.0% of all 20480 routed)
+strata serve: KV streaming: 98.03% of 1430020 block reads hit VRAM, 113.3 MiB read from RAM
+strata serve: prompt 14956 tokens = 12029 reused + 2927 read in 4616 ms (634.0 tok/s), 64 generated in 1250 ms (51.2 tok/s), drafts accepted 0 of 0, 6 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 90.7% (17713 hits / 19531 lookups); 949 more read by the GPU over PCIe or from another GPU (4.6% of all 20480 routed)
+strata serve: KV streaming: 98.02% of 1779200 block reads hit VRAM, 141.7 MiB read from RAM
+strata serve: conversation cache: parked 15019 tokens in 412.3 ms; parked=4 bytes=1278766652 evictions=7 snapshot_bytes=641351108 reused_kv_bytes=0
+strata serve: prompt 32049 tokens = 0 reused + 32049 read in 17552 ms (1826.0 tok/s), 24 generated in 553 ms (43.4 tok/s), drafts accepted 0 of 0, 2 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 85.3% (6012 hits / 7046 lookups); 634 more read by the GPU over PCIe or from another GPU (8.3% of all 7680 routed)
+strata serve: KV streaming: 85.15% of 143780 block reads hit VRAM, 86.0 MiB read from RAM
+strata serve: conversation cache: parked 32072 tokens in 450.1 ms; parked=4 bytes=1723152636 evictions=8 snapshot_bytes=578601064 reused_kv_bytes=0
+strata serve: prompt 52819 tokens = 0 reused + 52819 read in 50895 ms (1037.8 tok/s), 9 generated in 229 ms (39.3 tok/s), drafts accepted 0 of 0, 4 checkpoints
+strata serve: checkpoint pool: this request took 5 checkpoints ready from the pool and allocated 2 fresh
+strata serve: decode expert cache hit rate: 78.6% (1928 hits / 2453 lookups); 427 more read by the GPU over PCIe or from another GPU (14.8% of all 2880 routed)
+strata serve: KV streaming: 74.38% of 66750 block reads hit VRAM, 68.9 MiB read from RAM
+strata serve: conversation cache: parked 52827 tokens in 865.4 ms; parked=4 bytes=2500077352 evictions=9 snapshot_bytes=957199996 reused_kv_bytes=0
+strata serve: prompt 108659 tokens = 16384 reused + 92275 read in 80926 ms (1140.2 tok/s), 9 generated in 218 ms (41.2 tok/s), drafts accepted 0 of 0, 6 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 3 fresh
+strata serve: decode expert cache hit rate: 87.4% (2338 hits / 2676 lookups); 204 more read by the GPU over PCIe or from another GPU (7.1% of all 2880 routed)
+strata serve: KV streaming: 77.49% of 133500 block reads hit VRAM, 121.0 MiB read from RAM
+strata serve: conversation cache: parked 108667 tokens in 2050.3 ms; parked=1 bytes=1752003996 evictions=13 snapshot_bytes=1752003996 reused_kv_bytes=0
+strata serve: prompt 211038 tokens = 49152 reused + 161886 read in 146679 ms (1103.7 tok/s), 10 generated in 183 ms (54.6 tok/s), drafts accepted 0 of 0, 6 checkpoints
+strata serve: checkpoint pool: this request took 8 checkpoints ready from the pool and allocated 2 fresh
+strata serve: decode expert cache hit rate: 89.8% (2741 hits / 3053 lookups); 147 more read by the GPU over PCIe or from another GPU (4.6% of all 3200 routed)
+strata serve: KV streaming: 78.65% of 205390 block reads hit VRAM, 176.7 MiB read from RAM

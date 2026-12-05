@@ -1,0 +1,16 @@
+{
+  "profile": "Strata 0.1.73, Qwen4-35B-A3B UD-IQ2_XXS, DFlash MTP Q8_0 sidecar; 262144 context; INT8 KV; DFlash2 off; suffix/lookup off.",
+  "hardware": "RTX 4070 Laptop 8 GiB; 7745HX; WSL2 memory limit 24 GiB",
+  "vram_free_after_load_mib": 0,
+  "mtp_sidecar_vram_mib": 1955,
+  "observations": [
+    {
+      "prompt_tokens": 47,
+      "output_tokens": 128,
+      "decode_tps": 4.0,
+      "drafts_offered": 186,
+      "drafts_accepted": 65
+    }
+  ],
+  "source": "results/engine-logs/mtp-exploratory.log"
+}

@@ -1,0 +1,2 @@
+{"server_context": 1048576, "target": 1048576, "arm": "initial", "actual": 1047024, "cached": 0, "out": 256, "ttft_s": 2406.287, "wall_s": 2431.21, "decode_tps": 10.2, "decode_ms": 25006.6, "prefill_tps": 435.3, "needle": true, "error": null}
+{"server_context": 1048576, "target": 1048576, "arm": "follow-up", "actual": 1047036, "cached": 1032192, "out": 256, "ttft_s": 52.34, "wall_s": 74.484, "decode_tps": 11.5, "decode_ms": 22250.5, "prefill_tps": 289.7, "needle": true, "error": null}

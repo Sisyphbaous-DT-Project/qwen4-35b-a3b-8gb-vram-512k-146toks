@@ -1,0 +1,48 @@
+{
+  "exe": "@STRATA_ROOT@/build-q4lite/strata",
+  "args": [
+    "--pack",
+    "@MODEL_ROOT@/pack-trunk40",
+    "--native",
+    "@MODEL_ROOT@/trunk40.gguf",
+    "--native-dense-gguf",
+    "@MODEL_ROOT@/trunk40.gguf",
+    "--ple-gguf",
+    "@MODEL_ROOT@/engram-iq4-nl.gguf",
+    "--ple-io",
+    "mmap",
+    "--expert-profile",
+    "@MODEL_ROOT@/expert-profile.bin",
+    "--expert-cache",
+    "auto",
+    "--prefill",
+    "4096",
+    "--max-context",
+    "262144",
+    "--kv",
+    "int8",
+    "--kv-resident",
+    "32768",
+    "--kv-grow",
+    "--suffix-draft",
+    "0",
+    "--lookup-max-t",
+    "0",
+    "--spec",
+    "2",
+    "--vram-reserve-mib",
+    "512"
+  ],
+  "gpu": [
+    0
+  ],
+  "host": "127.0.0.1",
+  "port": 18080,
+  "env": {
+    "STRATA_NO_ARENA_THP": "1"
+  },
+  "tokenizer": "@MODEL_ROOT@/pack-trunk40/tokenizer",
+  "drafting": "off",
+  "log": "@MODEL_ROOT@/runtime/run-no-drafter-256k.log",
+  "model_name": "Qwen4-35B-A3B-UD-IQ2_XXS"
+}
