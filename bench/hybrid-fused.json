@@ -1,0 +1,28 @@
+[
+  {
+    "name": "fp16-layer-major",
+    "exe": "@STRATA_ROOT@/build-q4lite/strata",
+    "flags": ["--prompt-cache-tail"],
+    "env": {
+      "STRATA_PF_FUSED": "0", "STRATA_PREFILL_LAYER_MAJOR": "1",
+      "STRATA_PREFILL_LM_TOKENS": "8192", "STRATA_PREFILL_LM_MARGIN_MIB": "512"
+    },
+    "args": {
+      "--draft-model": "@MODEL_ROOT@/dflash2-selector-q4.pack",
+      "--draft-conf": "0.55", "--kv-resident": "20480", "--expert-cache": "1750", "--prefill": "2048"
+    }
+  },
+  {
+    "name": "fused-layer-major",
+    "exe": "@STRATA_ROOT@/build-q4lite/strata",
+    "flags": ["--prompt-cache-tail"],
+    "env": {
+      "STRATA_PF_FUSED": "1", "STRATA_QWEN4_IQ_PREFILL": "1", "STRATA_PREFILL_LAYER_MAJOR": "1",
+      "STRATA_PREFILL_LM_TOKENS": "8192", "STRATA_PREFILL_LM_MARGIN_MIB": "512"
+    },
+    "args": {
+      "--draft-model": "@MODEL_ROOT@/dflash2-selector-q4.pack",
+      "--draft-conf": "0.55", "--kv-resident": "20480", "--expert-cache": "1750", "--prefill": "2048"
+    }
+  }
+]

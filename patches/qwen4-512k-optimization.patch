@@ -1,0 +1,797 @@
+diff --git a/engine/cmake/backends/cpu.cmake b/engine/cmake/backends/cpu.cmake
+--- a/engine/cmake/backends/cpu.cmake
++++ b/engine/cmake/backends/cpu.cmake
+@@ -220,6 +220,10 @@
+   add_executable(draft_cap_test src/core/draft_cap_test.cpp)
+   target_include_directories(draft_cap_test PRIVATE include)
+   add_test(NAME draft_cap_test COMMAND draft_cap_test)
++  # DFlash2 block-attention mode defaults and causal visibility (header-only, CPU)
++  add_executable(dflash2_attention_mode_test tests/core/dflash2_attention_mode_test.cpp)
++  target_include_directories(dflash2_attention_mode_test PRIVATE include)
++  add_test(NAME dflash2_attention_mode_test COMMAND dflash2_attention_mode_test)
+   # the f32 -> bf16 rounding against ggml's, NaN included, over every f32 bit pattern (header-only, CPU)
+   add_executable(bf16_bits_test src/kernels/bf16_bits_test.cpp)
+   target_include_directories(bf16_bits_test PRIVATE include)
+diff --git a/engine/cmake/strata_gpu_engine.cmake b/engine/cmake/strata_gpu_engine.cmake
+--- a/engine/cmake/strata_gpu_engine.cmake
++++ b/engine/cmake/strata_gpu_engine.cmake
+@@ -531,6 +531,11 @@
+   add_executable(dflash2_ring_test EXCLUDE_FROM_ALL src/core/dflash2_ring_test.cpp)   # the drafter's ring log and rebuild against an uninterrupted update sequence
+   target_include_directories(dflash2_ring_test PRIVATE ${_strata_gpu_include_directories})
+   target_link_libraries(dflash2_ring_test PRIVATE strata_engine strata_kernels ${_strata_gpu_runtime_target})
++  if(STRATA_ENABLE_CUDA)
++    add_executable(dflash2_q4lite_test EXCLUDE_FROM_ALL tests/core/dflash2_q4lite_test.cpp)
++    target_include_directories(dflash2_q4lite_test PRIVATE ${_strata_gpu_include_directories})
++    target_link_libraries(dflash2_q4lite_test PRIVATE strata_engine strata_kernels ${_strata_gpu_runtime_target})
++  endif()
+   add_executable(dflash2_gemm_bench EXCLUDE_FROM_ALL src/core/dflash2_gemm_bench.cpp)
+   target_include_directories(dflash2_gemm_bench PRIVATE ${_strata_gpu_include_directories})
+   target_link_libraries(dflash2_gemm_bench PRIVATE strata_kernels ${_strata_gpu_runtime_target})
+diff --git a/engine/include/strata/core/dflash2_attention_mode.hpp b/engine/include/strata/core/dflash2_attention_mode.hpp
+new file mode 100644
+--- /dev/null
++++ b/engine/include/strata/core/dflash2_attention_mode.hpp
+@@ -0,0 +1,14 @@
++// Resolve DFlash2 block-attention mode independently of the device backend.
++#pragma once
++
++#include <string_view>
++
++namespace strata::core {
++
++inline constexpr bool dflash2_causal_attention(std::string_view mode, std::string_view geometry) {
++    if (mode == "causal") return true;
++    if (mode == "noncausal") return false;
++    return geometry == "q4_lite";
++}
++
++}  // namespace strata::core
+diff --git a/engine/include/strata/kernels/dflash2.hpp b/engine/include/strata/kernels/dflash2.hpp
+--- a/engine/include/strata/kernels/dflash2.hpp
++++ b/engine/include/strata/kernels/dflash2.hpp
+@@ -40,14 +40,14 @@
+ void df2_copy_rows(const float* in, float* out, const int32_t* pos, int slot_mod, int rows, int cols, void* stream);
+ 
+ /// Eight block rows attend over a head-major KV ring [kv_heads][ring_slots][128] and the block's own
+-/// keys and values [8][kv_heads][128]. Row i sees context j when anchor + i - j < window, and every block key.
++/// keys and values [8][kv_heads][128]. Row i sees context j when anchor + i - j < window, and, in causal mode, only block keys up to row i.
+ /// Four contiguous query heads share each tile. Partials are [kDf2MaxChunks][q_heads / 4][32][130].
+ /// q and the planar-quantized output both have row width q_heads * 128.
+ void df2_attention(const float* q, const float* kring, const float* vring, const float* kblk, const float* vblk, const int32_t* anchor_pos,
+-                   int ring_slots, int window, int q_heads, int kv_heads, float* part, void* xq, float* xd, void* stream, const int64_t* tag = nullptr, const int32_t* epoch = nullptr);
++                   int ring_slots, int window, int q_heads, int kv_heads, float* part, void* xq, float* xd, void* stream, const int64_t* tag = nullptr, const int32_t* epoch = nullptr, bool causal = false);
+ /// Flash-Next geometry (also used by the SYCL backend).
+ void df2_attention(const float* q, const float* kring, const float* vring, const float* kblk, const float* vblk, const int32_t* anchor_pos,
+-                   int ring_slots, int window, float* part, void* xq, float* xd, void* stream, const int64_t* tag = nullptr, const int32_t* epoch = nullptr);
++                   int ring_slots, int window, float* part, void* xq, float* xd, void* stream, const int64_t* tag = nullptr, const int32_t* epoch = nullptr, bool causal = false);
+ 
+ /// The Q8 GEMM the drafter's matrices run on.  A weight matrix is TILED (see the layout note in dflash2.cu; df2_q8_tile makes it from GGUF Q8_0 blocks):
+ /// the int8 plane at `w` (n_out * n_in bytes) then the fp16 scale plane.  Activations are planar (df2_quant_rows and the fused quantizers below):
+diff --git a/engine/include/strata/kernels/dflash2_mask.hpp b/engine/include/strata/kernels/dflash2_mask.hpp
+new file mode 100644
+--- /dev/null
++++ b/engine/include/strata/kernels/dflash2_mask.hpp
+@@ -0,0 +1,14 @@
++// Visibility of a key in the speculative block (context masking is separate).
++#pragma once
++
++#if defined(__CUDACC__) || defined(__HIPCC__)
++#define STRATA_DF2_MASK_HD __host__ __device__
++#else
++#define STRATA_DF2_MASK_HD
++#endif
++namespace strata::kernels {
++STRATA_DF2_MASK_HD constexpr bool df2_block_key_visible(bool causal, int query_row, int key_row) {
++    return !causal || key_row <= query_row;
++}
++}  // namespace strata::kernels
++#undef STRATA_DF2_MASK_HD
+diff --git a/engine/include/strata/prefill/prefill.hpp b/engine/include/strata/prefill/prefill.hpp
+--- a/engine/include/strata/prefill/prefill.hpp
++++ b/engine/include/strata/prefill/prefill.hpp
+@@ -239,14 +239,14 @@
+     /// T x hc*n_embd, valid until the next chunk) and the chunk's first position; the MTP draft layer builds its
+     /// K/V from them.  The prefill stream is synchronized before the call.
+     std::function<bool(const float* R_rows, int64_t T, int64_t pos0, std::string& err)> on_chunk;
+-    /// DFlash2 prompt taps (CUDA / HIP, single stage): before `run`, ask for the completed output of each layer in `layers` (zero-based; the
+-    /// mean of the hc streams) for the prompt rows at positions >= `first_pos`, at most `cap_rows` rows per chunk (a staging buffer of
+-    /// cap_rows x layers x n_embd floats is allocated at the first chunk).  After each chunk that has such rows, on_taps(taps
++    /// DFlash2 prompt taps (CUDA / HIP): capture each layer's output or, when block_input is true, the next layer's mixed input.
++    /// Output taps use the mean of the hc streams. Capture prompt rows at positions >= `first_pos`, at most `cap_rows` per chunk; a staging buffer of
++    /// cap_rows x layers x n_embd floats is allocated at the first chunk. After each chunk that has such rows, on_taps(taps
+     /// [rows][layers][n_embd] device, rows, first position, err) runs with the stream synchronized.  clear_taps frees the staging.
+-    void set_taps(const std::vector<int>& layers, int64_t first_pos, int64_t cap_rows) { tap_layers_ = layers; tap_first_ = first_pos; tap_cap_ = cap_rows; }
++    void set_taps(const std::vector<int>& layers, int64_t first_pos, int64_t cap_rows, bool block_input = false) { tap_layers_ = layers; tap_first_ = first_pos; tap_cap_ = cap_rows; tap_block_ = block_input; }
+     void clear_taps();
+     /// Allocate the staging now (serve: so a request never fails on it): `cap_rows` rows of `layers` x `n_embd` floats.  False: the card has no room.
+-    bool reserve_taps(const std::vector<int>& layers, int64_t cap_rows, int64_t n_embd, std::string& err);
++    bool reserve_taps(const std::vector<int>& layers, int64_t cap_rows, int64_t n_embd, std::string& err, bool block_input = false);
+     std::function<bool(const float* taps, int64_t rows, int64_t pos0, std::string& err)> on_taps;
+ 
+     /// Layer split: called by every stage when it has read a chunk, with the position reached, while its own state
+@@ -379,6 +379,7 @@
+     int64_t stage_lb_ = 0, stage_le_ = -1;
+     std::vector<int> tap_layers_;
+     std::vector<int> tap_local_;                  ///< the tapped layers this stage runs (run)
++    bool tap_block_ = false;                      ///< capture the next layer's block input instead of layer output
+     int64_t tap_first_ = 0, tap_cap_ = 0;
+     float* tap_dev_ = nullptr;
+     Prefill* next_ = nullptr;
+diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
+--- a/engine/src/core/dflash2.cpp
++++ b/engine/src/core/dflash2.cpp
+@@ -1,5 +1,7 @@
+ // src/core/dflash2.cpp - see include/strata/core/dflash2.hpp.
+ #include "strata/core/dflash2.hpp"
++#include "strata/core/dflash2_attention_mode.hpp"
++#include "strata/core/geometry.hpp"
+ 
+ #include "strata/core/native_head.hpp"
+ #include "strata/core/on_device.hpp"
+@@ -629,6 +631,10 @@
+ bool Dflash2Drafter::record_block(cudaStream_t cs, std::string& err, bool rope) {
+     using namespace kernels;
+     try {
++        static const bool causal = [] {
++            const char* mode = std::getenv("STRATA_DF2_ATTN_MODE");
++            return dflash2_causal_attention(mode ? mode : "", kGeometryName);
++        }();
+         const int B = kRows;
+         if (rope) df2_rope_table_inv(d_meta_ + 8, B, rope_inv_, rt_blk_, cs);
+         stamp("df2_rope_table");
+@@ -653,7 +659,7 @@
+             if (!skip_part("small")) df2_norm_rope_qk(q_, k_, f32(p + "self_attn.q_norm.weight"), f32(p + "self_attn.k_norm.weight"), rt_blk_, qn_, kblk_, B, NH_, NKV_, eps_, cs);
+             stamp("df2_norm_rope_qk");
+             if (fork_) cudaStreamWaitEvent(cs, ev_ctx_[l], 0);   // the context update has written this layer's ring
+-            if (!skip_part("attn")) df2_attention(qn_, kring_[l], vring_[l], kblk_, v_, d_meta_ + 17, kRing, window_, NH_, NKV_, part_, xqp_, xdp_, cs, tag_, d_meta_ + 18);
++            if (!skip_part("attn")) df2_attention(qn_, kring_[l], vring_[l], kblk_, v_, d_meta_ + 17, kRing, window_, NH_, NKV_, part_, xqp_, xdp_, cs, tag_, d_meta_ + 18, causal);
+             stamp("df2_attention");
+             if (!skip_part("qkvo")) gemm({op.c_str()}, {o_}, B, cs, xqp_, xdp_);
+             stamp("gemm:o_proj");
+@@ -1010,8 +1016,8 @@
+             err = "dflash2: the ring rebuild's scratch does not fit";
+             return false;
+         }
+-        cudaMemset(rb_q_, 0, (cap + kRows) * N_);
+-        cudaMemset(rb_d_, 0, (cap + kRows) * blocks * sizeof(float));
++        cudaMemsetAsync(rb_q_, 0, (cap + kRows) * N_, cs_);
++        cudaMemsetAsync(rb_d_, 0, (cap + kRows) * blocks * sizeof(float), cs_);
+         rb_bytes_ = (cap + kRows) * (N_ + blocks * sizeof(float) + sizeof(int32_t));
+         vram_ += rb_bytes_;
+     }
+diff --git a/engine/src/core/dflash2_ring_test.cpp b/engine/src/core/dflash2_ring_test.cpp
+--- a/engine/src/core/dflash2_ring_test.cpp
++++ b/engine/src/core/dflash2_ring_test.cpp
+@@ -17,6 +17,7 @@
+ 
+ #include <cmath>
+ #include <cstdint>
++#include <cmath>
+ #include <cstdio>
+ #include <cstdlib>
+ #include <cstring>
+@@ -32,7 +33,10 @@
+     if (!ok) ++g_fail;
+ }
+ 
+-constexpr int kTap = 12800;   // 5 taps x 2560
++int tap_width = 0;
++int kv_heads = 0;
++float max_delta = 0;
++double delta_sq = 0, ref_sq = 0;
+ 
+ float tap_value(uint32_t lineage, int64_t pos, int i) {
+     uint32_t x = (uint32_t) pos * 2654435761u ^ (uint32_t) i * 40503u ^ lineage * 97531u;
+@@ -44,12 +48,12 @@
+ int32_t token_of(uint32_t lineage, int64_t pos) { return (int32_t) (1000 + ((uint32_t) pos * 7919u + lineage * 104729u) % 50000u); }
+ 
+ bool feed(Dflash2Drafter& d, float* dev, uint32_t lineage, int64_t from, int64_t to, std::string& err) {
+-    std::vector<float> h((size_t) 256 * kTap);
++    std::vector<float> h((size_t) 256 * tap_width);
+     for (int64_t p0 = from; p0 < to; p0 += 256) {
+         const int64_t n = std::min<int64_t>(256, to - p0);
+         for (int64_t r = 0; r < n; ++r)
+-            for (int i = 0; i < kTap; ++i) h[(size_t) r * kTap + (size_t) i] = tap_value(lineage, p0 + r, i);
+-        if (cudaMemcpy(dev, h.data(), (size_t) n * kTap * 4, cudaMemcpyHostToDevice) != cudaSuccess) { err = "upload"; return false; }
++            for (int i = 0; i < tap_width; ++i) h[(size_t) r * tap_width + (size_t) i] = tap_value(lineage, p0 + r, i);
++        if (cudaMemcpy(dev, h.data(), (size_t) n * tap_width * 4, cudaMemcpyHostToDevice) != cudaSuccess) { err = "upload"; return false; }
+         if (!d.context(dev, n, p0, err)) return false;
+         std::vector<int32_t> tk((size_t) n);
+         for (int64_t r = 0; r < n; ++r) tk[(size_t) r] = token_of(lineage, p0 + r);
+@@ -64,16 +68,25 @@
+     return v;
+ }
+ 
+-// bytes of slot s of layer l: K and V, 8 heads x 128 floats
++// 比较每层每个注意力头在该位置写入的 K/V。
+ bool slot_equal(const std::vector<float>& a, const std::vector<float>& b, int slot) {
+-    const size_t per = (size_t) Dflash2Drafter::kRing * 8 * 128;
++    const size_t per = (size_t) Dflash2Drafter::kRing * kv_heads * 128;
++    bool equal = true;
+     for (int l = 0; l < 5; ++l)
+         for (int kv = 0; kv < 2; ++kv)
+-            for (int h = 0; h < 8; ++h) {
++            for (int h = 0; h < kv_heads; ++h) {
+                 const size_t off = ((size_t) l * 2 + (size_t) kv) * per + ((size_t) h * Dflash2Drafter::kRing + (size_t) slot) * 128;
+-                if (std::memcmp(&a[off], &b[off], 128 * 4) != 0) return false;
++                if (std::memcmp(&a[off], &b[off], 128 * 4) != 0) {
++                    equal = false;
++                    for (size_t j = off; j < off + 128; ++j) {
++                        const float diff = a[j] - b[j];
++                        max_delta = std::max(max_delta, std::abs(diff));
++                        delta_sq += double(diff) * diff;
++                        ref_sq += double(b[j]) * b[j];
++                    }
++                }
+             }
+-    return true;
++    return equal;
+ }
+ 
+ // every slot of the positions [lo, hi) holds the row `ref` has (same bytes), tagged with the drafter's current epoch and that position
+@@ -83,12 +96,16 @@
+     std::string err;
+     if (!d.debug_ring(now, tags, err)) { std::printf("debug_ring: %s\n", err.c_str()); return 1 << 20; }
+     int bad = 0;
++    max_delta = 0;
++    delta_sq = ref_sq = 0;
+     *wrong_tag = 0;
+     for (int64_t p = lo; p < hi; ++p) {
+         const int slot = (int) (p % Dflash2Drafter::kRing);
+         if ((tags[(size_t) slot] & 0xFFFFFFFFll) != p || tags[(size_t) slot] < 0) { ++*wrong_tag; ++bad; continue; }
+         if (!slot_equal(now, ref, slot)) ++bad;
+     }
++    if (bad > 0 && ref_sq > 0)
++        std::printf("    K/V max absolute error %.8g, relative RMS %.8g\n", double(max_delta), std::sqrt(delta_sq / ref_sq));
+     return bad;
+ }
+ }  // namespace
+@@ -101,11 +118,18 @@
+     std::string err;
+     const int64_t P = 4227, N = 4232;   // the resumed prefix and the prompt (the agent prompt's numbers)
+     float* dev = nullptr;
+-    cudaMalloc((void**) &dev, (size_t) 256 * kTap * 4);
+     std::printf("dflash2_ring_test%s\n", log_off_run ? " (STRATA_DF2_RING_LOG=0)" : "");
+ 
+     auto fresh = [&](Dflash2Drafter& d) -> bool {
+         if (!d.load(argv[1], device, err)) { std::printf("load: %s\n", err.c_str()); return false; }
++        if (dev == nullptr) {
++            tap_width = d.n_embd() * static_cast<int>(d.tap_layers().size());
++            std::vector<float> ring;
++            std::vector<int64_t> tags;
++            if (!d.debug_ring(ring, tags, err)) return false;
++            kv_heads = static_cast<int>(ring.size() / (2 * 5 * Dflash2Drafter::kRing * 128));
++            if (tap_width <= 0 || kv_heads <= 0 || cudaMalloc((void**) &dev, (size_t) 256 * tap_width * 4) != cudaSuccess) return false;
++        }
+         return true;
+     };
+     std::vector<float> ref;
+@@ -202,6 +226,7 @@
+         std::printf("    stash hits %lld, rebuilt %lld, missing %lld, cold %d\n", (long long) d.ring_stats.stash_hits, (long long) d.last_rebuilt, (long long) d.last_missing, (int) cold);
+         check(cold && d.last_missing > 0 && d.last_rebuilt == 0, "no log of the lineage: cold, the missing rows are reported");
+     }
++    cudaFree(dev);
+     std::printf(g_fail == 0 ? "dflash2_ring_test: ok\n" : "dflash2_ring_test: FAILED\n");
+     return g_fail == 0 ? 0 : 1;
+ }
+diff --git a/engine/src/kernels/cuda/dflash2.cu b/engine/src/kernels/cuda/dflash2.cu
+--- a/engine/src/kernels/cuda/dflash2.cu
++++ b/engine/src/kernels/cuda/dflash2.cu
+@@ -1,5 +1,6 @@
+ // src/kernels/cuda/dflash2.cu - the small kernels of the DFlash2 drafter.  See include/strata/kernels/dflash2.hpp.
+ #include "strata/kernels/dflash2.hpp"
++#include "strata/kernels/dflash2_mask.hpp"
+ 
+ #include "strata/kernels/dp4a.hpp"
+ #include "strata/kernels/gfx_arch.hpp"
+@@ -189,7 +190,7 @@
+ __global__ void __launch_bounds__(128) attn_part_kernel(const float* __restrict__ q, const float* __restrict__ kring, const float* __restrict__ vring,
+                                                        const float* __restrict__ kblk, const float* __restrict__ vblk,
+                                                        const int32_t* __restrict__ anchor_pos, int ring_slots, int window, int kv_heads, int groups_per_kv, float* __restrict__ part, int variant,
+-                                                       const int64_t* __restrict__ tag, const int32_t* __restrict__ epoch_ptr) {
++                                                       const int64_t* __restrict__ tag, const int32_t* __restrict__ epoch_ptr, bool causal) {
+     __shared__ __align__(16) float Qs[32 * AS];
+     __shared__ __align__(16) float Ks[32 * AS];   // the K tile, then the V tile
+     __shared__ __align__(16) float Ps[32 * PS];
+@@ -281,6 +282,7 @@
+                     const int qi = qg * 4 + i, t = kg * 4 + j, k = k0 + t, row = qi >> 2;
+                     bool ok = k < nkeys;
+                     if (ok && k < nctx) ok = (lo + k) > (s + row - window) && kvalid[t];   // s + row - j < window, and the slot holds that row
++                    else if (ok) ok = df2_block_key_visible(causal, row, k - nctx);
+                     Sc[qi * 33 + t] = ok ? acc[i][j] : -INFINITY;
+                 }
+         }
+@@ -374,7 +376,7 @@
+     const float* __restrict__ q, const float* __restrict__ kring, const float* __restrict__ vring,
+     const float* __restrict__ kblk, const float* __restrict__ vblk,
+     const int32_t* __restrict__ anchor_pos, int ring_slots, int window, int kv_heads, int groups_per_kv, float* __restrict__ part,
+-    const int64_t* __restrict__ tag, const int32_t* __restrict__ epoch_ptr) {
++    const int64_t* __restrict__ tag, const int32_t* __restrict__ epoch_ptr, bool causal) {
+ #if STRATA_DF2_WMMA_GFX11
+     __shared__ __align__(16) _Float16 Qs[32 * AS_H];
+     __shared__ __align__(16) union {
+@@ -463,6 +465,7 @@
+             const int row = qi >> 2;
+             bool ok = k < nkeys;
+             if (ok && k < nctx) ok = (lo + k) > (s + row - window) && kvalid[t];
++            else if (ok) ok = df2_block_key_visible(causal, row, k - nctx);
+             Sc[qi * 33 + t] = ok ? sc_acc[i] : -INFINITY;
+         }
+         __syncthreads();
+@@ -589,7 +592,7 @@
+     const float* __restrict__ q, const float* __restrict__ kring, const float* __restrict__ vring,
+     const float* __restrict__ kblk, const float* __restrict__ vblk,
+     const int32_t* __restrict__ anchor_pos, int ring_slots, int window, int kv_heads, int groups_per_kv, float* __restrict__ part, int variant,
+-    const int64_t* __restrict__ tag, const int32_t* __restrict__ epoch_ptr) {
++    const int64_t* __restrict__ tag, const int32_t* __restrict__ epoch_ptr, bool causal) {
+ #if STRATA_DF2_TC_SM80
+     __shared__ __align__(16) uint16_t Qs[32 * AS16];        // 8,704 B
+     __shared__ __align__(16) union {
+@@ -718,6 +721,7 @@
+             const int k = k0 + t, row = qi >> 2;
+             bool ok = k < nkeys;
+             if (ok && k < nctx) ok = (lo + k) > (s + row - window) && kvalid[t];
++            else if (ok) ok = df2_block_key_visible(causal, row, k - nctx);
+             Sc[qi * 33 + t] = ok ? val : -INFINITY;
+         };
+         store_sc(q0 + g,     kb0 + 2 * tig,     sc0[0]);
+@@ -1697,12 +1701,12 @@
+ }
+ 
+ void df2_attention(const float* q, const float* kring, const float* vring, const float* kblk, const float* vblk, const int32_t* anchor_pos,
+-                   int ring_slots, int window, float* part, void* xq, float* xd, void* stream, const int64_t* tag, const int32_t* epoch) {
+-    df2_attention(q, kring, vring, kblk, vblk, anchor_pos, ring_slots, window, kDf2Kv * kDf2Gqa, kDf2Kv, part, xq, xd, stream, tag, epoch);
++                   int ring_slots, int window, float* part, void* xq, float* xd, void* stream, const int64_t* tag, const int32_t* epoch, bool causal) {
++    df2_attention(q, kring, vring, kblk, vblk, anchor_pos, ring_slots, window, kDf2Kv * kDf2Gqa, kDf2Kv, part, xq, xd, stream, tag, epoch, causal);
+ }
+ 
+ void df2_attention(const float* q, const float* kring, const float* vring, const float* kblk, const float* vblk, const int32_t* anchor_pos,
+-                   int ring_slots, int window, int q_heads, int kv_heads, float* part, void* xq, float* xd, void* stream, const int64_t* tag, const int32_t* epoch) {
++                   int ring_slots, int window, int q_heads, int kv_heads, float* part, void* xq, float* xd, void* stream, const int64_t* tag, const int32_t* epoch, bool causal) {
+     const int groups = q_heads / 4;
+     if (q_heads < 4 || q_heads % 4 || kv_heads < 1 || groups % kv_heads)
+         throw std::invalid_argument("df2_attention: each KV head must serve whole groups of four query heads");
+@@ -1710,7 +1714,7 @@
+     const dim3 grid(groups, kDf2MaxChunks);
+ #if defined(__HIP_PLATFORM_AMD__)
+     if (g_attn_variant == 0 && df2_attn_wmma_enabled()) {
+-        attn_part_wmma_gfx11_kernel<<<grid, 128, 0, (cudaStream_t) stream>>>(q, kring, vring, kblk, vblk, anchor_pos, ring_slots, window, kv_heads, groups_per_kv, part, tag, epoch);
++        attn_part_wmma_gfx11_kernel<<<grid, 128, 0, (cudaStream_t) stream>>>(q, kring, vring, kblk, vblk, anchor_pos, ring_slots, window, kv_heads, groups_per_kv, part, tag, epoch, causal);
+         check("attn_part_wmma_gfx11");
+     } else
+ #elif !defined(__HIPCC__)
+@@ -1725,12 +1729,12 @@
+         return major >= 8;
+     }();
+     if (tc_ok) {
+-        attn_part_tc_kernel<<<grid, 128, 0, (cudaStream_t) stream>>>(q, kring, vring, kblk, vblk, anchor_pos, ring_slots, window, kv_heads, groups_per_kv, part, g_attn_variant, tag, epoch);
++        attn_part_tc_kernel<<<grid, 128, 0, (cudaStream_t) stream>>>(q, kring, vring, kblk, vblk, anchor_pos, ring_slots, window, kv_heads, groups_per_kv, part, g_attn_variant, tag, epoch, causal);
+         check("attn_part_tc");
+     } else
+ #endif
+     {
+-        attn_part_kernel<<<grid, 128, 0, (cudaStream_t) stream>>>(q, kring, vring, kblk, vblk, anchor_pos, ring_slots, window, kv_heads, groups_per_kv, part, g_attn_variant, tag, epoch);
++        attn_part_kernel<<<grid, 128, 0, (cudaStream_t) stream>>>(q, kring, vring, kblk, vblk, anchor_pos, ring_slots, window, kv_heads, groups_per_kv, part, g_attn_variant, tag, epoch, causal);
+         check("attn_part");
+     }
+     attn_merge_kernel<<<groups * 32, HD, 0, (cudaStream_t) stream>>>(part, static_cast<int8_t*>(xq), xd);
+diff --git a/engine/src/prefill/moe_fused_iq.cu b/engine/src/prefill/moe_fused_iq.cu
+--- a/engine/src/prefill/moe_fused_iq.cu
++++ b/engine/src/prefill/moe_fused_iq.cu
+@@ -190,6 +190,9 @@
+ __host__ __device__ constexpr int grid_bytes(int t) {
+     return t == T_IQ2_XXS ? 256 * 8 : t == T_IQ2_XS ? 512 * 8 : t == T_IQ2_S ? 1024 * 8 : t == T_IQ3_XXS ? 256 * 4
+          : t == T_IQ3_S ? 512 * 4 : is_tq(t) ? 2048 * 2 : 0;   // (the trellis types: the int8 codebook tq_lut_i8, 2,048 points of two int8)
++}
++__host__ __device__ constexpr bool q4_lite_iq_down(int t) {
++    return D_ROWS_K % 256 == 0 && (t == T_IQ2_XS || t == T_IQ2_S || t == T_IQ3_XXS);
+ }
+ // ---- weight staging (CUDA sm_80+): the 512-thread 128-row instances of the formats below copy each weight row's slot into shared memory with 16-byte
+ // cp.async (a ring of two slots, issued two slots ahead) instead of every decode thread reading it from global memory in 2- and 4-byte loads; the decode
+@@ -1015,7 +1018,7 @@
+                                  : blob + geo.down_off + (size_t) (rbase + ur) * geo.d_row;
+         // gate/up in Q2_0 (64-value blocks): a block per stage, as the down rows read theirs; in Q8_0 (32-value blocks, CUDA
+         // STRATA_PF_FUSED_Q8GU=1): two blocks a stage, as the Q8_0 down rows read theirs
+-        constexpr bool GU256 = (GU || ((WT == T_Q4_K || WT == T_Q5_K || WT == T_Q6_K) && D_ROWS_K % 256 == 0)) && WT != T_Q2_0 && WT != T_Q8_0 && WT != T_NVFP4 && !is_tq(WT);   // (a K-quant DOWN walks its 256-value super-blocks too, when n_ff is a multiple of 256: Qwen3.6's 512)
++        constexpr bool GU256 = (GU || q4_lite_iq_down(WT) || ((WT == T_Q4_K || WT == T_Q5_K || WT == T_Q6_K) && D_ROWS_K % 256 == 0)) && WT != T_Q2_0 && WT != T_Q8_0 && WT != T_NVFP4 && !is_tq(WT);   // (a K-quant DOWN walks its 256-value super-blocks too, when n_ff is a multiple of 256: Qwen3.6's 512)
+         constexpr bool B128 = is_tq(WT);   // (CUDA, STRATA_PF_FUSED_TQ=1) 128-value blocks, gate/up and down: a block per two stages, sub-blocks 0-3
+         auto unit = [&](int s) -> const uint8_t* {                  // the block of stage s's sub-block
+             if (B128) return wrow + (s >> 1) * BS;
+@@ -2702,6 +2705,8 @@
+     int occ_nt = 0;     // blocks per multiprocessor of the NT = 256 kernels (0: not set up)
+     bool ws = false;    // STRATA_PF_FUSED_WS: the warp-specialized kernels are set up
+ #if !defined(__HIPCC__)
++    bool q4_iq_down = false;
++    int occ_q4_iq_down = 1;
+     bool q50 = false;   // sm_80+ with STRATA_PF_FUSED_Q50=1: the Q5_0 down kernels are set up (opt-in, phase 4 step 1)
+     int occ_q50 = 1;    // their blocks per multiprocessor (kept apart, so the other formats' grids do not change)
+     bool kq = false;    // the K-quant kernels (Q4_K / Q5_K gate/up, Q5_1 / Q8_0 down) are set up: by default on the cards of fused_tile::kq_takes, STRATA_PF_FUSED_KQ=1 on any sm_80+ card, =0 off
+@@ -2980,6 +2985,15 @@
+     static const bool q2n = [] { const char* v = std::getenv("STRATA_PF_FUSED_Q2N"); return v != nullptr && v[0] == '1'; }();
+     if (int o2 = occ; q2n && d.ok && setup_one<T_Q2_0, true>(o2)) { d.q2n = true; occ = o2; }
+     d.occ = d.ok ? occ : 1;
++    // Qwen4 的低比特专家下投影按 256 个值一组解码。
++    const char* iq_down = std::getenv("STRATA_QWEN4_IQ_PREFILL");
++    if constexpr (D_ROWS_K == 512 && D_ROWS_N == 2048) {
++        if (int o = 1 << 20; d.ok && iq_down && iq_down[0] == '1' &&
++            setup_one<T_IQ2_XS, false>(o) && setup_one<T_IQ2_S, false>(o) && setup_one<T_IQ3_XXS, false>(o)) {
++            d.q4_iq_down = true;
++            d.occ_q4_iq_down = o;
++        }
++    }
+     // STRATA_PF_FUSED_Q50=1 (opt-in on CUDA, off by default): the Q5_0 down projections (UD-IQ4_XS v31: 33 of 48 layers, which have
+     // no MMQ tile here and otherwise take the dequantize + FP16 GEMM path) on native_kernel - the decode is the HIP kernels'
+     // (load_unit / convert<T_Q5_0>: int8 codes q - 16, one scale per 32 values), the products the IQ4_NL down's (int8 mma.sync,
+@@ -3241,6 +3255,7 @@
+     if (t == T_TQK7 || t == T_TQ2_T) return tq_hip_device(d);   // STRATA_PF_FUSED_TQ=1 on gfx12, gfx1151 by fused_tq_hip.hpp (behind a trellis gate/up only: native_supported)
+     if (t == T_NVFP4) return d.g11_wmma && !d.w12 && h11p_wanted();   // gfx11 WMMA (STRATA_PF_F16=2): behind an NVFP4 gate/up only (native_supported)
+ #else
++    if (q4_lite_iq_down(t)) return d.q4_iq_down;
+     if (t == T_Q5_0) return d.q50;   // STRATA_PF_FUSED_Q50=1 and its kernels set up (dev_info)
+     if (t == T_Q5_1) return d.kq;    // STRATA_PF_FUSED_KQ=1 (behind a K-quant gate/up only: native_supported)
+     if (t == T_TQK7 || t == T_TQ2_T) return d.tq;   // STRATA_PF_FUSED_TQ=1 (behind a trellis gate/up only: native_supported)
+@@ -3528,6 +3543,13 @@
+         const DevInfo& d = dev_info();
+         return (gu_type == T_Q4_K || gu_type == T_Q5_K) && (d_type == T_Q5_1 || (d_type == T_Q8_0 && d.kq8)) && d.ok && d.kq &&
+                d.occ_nt <= 0 && !d.ws;
++    }
++    if (q4_lite_iq_down(d_type)) {
++        const DevInfo& d = dev_info();
++        const bool pair = (gu_type == T_IQ2_XXS && d_type == T_IQ2_XS) ||
++                          (gu_type == T_IQ2_XS && d_type == T_IQ2_S) ||
++                          (gu_type == T_IQ2_S && d_type == T_IQ3_XXS);
++        return pair && d.ok && d.q4_iq_down && !d.t75 && d.occ_nt <= 0 && !d.ws;
+     }
+     // CUDA, a Q5_0 down (phase 4 step 1, opt-in): with STRATA_PF_FUSED_Q50=1 such a layer takes the fused kernels on any sm_80+ card
+     // whose Q5_0 kernels were set up, whatever the 80-SM rule below says (STRATA_PF_FUSED=0 still turns every fused kernel off, above).
+@@ -3966,6 +3988,14 @@
+     }
+     if (g.d_type == T_Q2_0) launch<T_Q2_0, false>(ww, g_d, b, g, tb, ha, src, nullptr, dm, s);
+ #if !defined(__HIPCC__)   // (a HIP build returns above; no Q5_0 instance of native_kernel in its code objects)
++    else if (q4_lite_iq_down(g.d_type)) {
++        if constexpr (D_ROWS_K == 512 && D_ROWS_N == 2048) {
++            const unsigned g_iq = (unsigned) std::min<int64_t>(tiles * (D_ROWS_N / weight_rows(ww)), (int64_t) d.sms * d.occ_q4_iq_down);
++            if (g.d_type == T_IQ2_XS) launch<T_IQ2_XS, false>(ww, g_iq, b, g, tb, ha, src, nullptr, dm, s);
++            else if (g.d_type == T_IQ2_S) launch<T_IQ2_S, false>(ww, g_iq, b, g, tb, ha, src, nullptr, dm, s);
++            else launch<T_IQ3_XXS, false>(ww, g_iq, b, g, tb, ha, src, nullptr, dm, s);
++        }
++    }
+     else if (g.d_type == T_Q5_0) {   // STRATA_PF_FUSED_Q50=1 (d_covered_on checked d.q50 above); its own occupancy
+         const unsigned g_q = (unsigned) std::min<int64_t>(tiles * (D_ROWS_N / weight_rows(ww)), (int64_t) d.sms * d.occ_q50);
+         launch<T_Q5_0, false>(ww, g_q, b, g, tb, ha, src, nullptr, dm, s);
+diff --git a/engine/src/prefill/prefill.cpp b/engine/src/prefill/prefill.cpp
+--- a/engine/src/prefill/prefill.cpp
++++ b/engine/src/prefill/prefill.cpp
+@@ -6,6 +6,7 @@
+ #include "strata/prefill/timer_marks.hpp"
+ #include "strata/prefill/mmq_ids_margin.hpp"
+ #include "strata/core/run_manifest.hpp"
++#include "strata/core/tap_plan.hpp"
+ #include "strata/artifact/gguf_reader.hpp"
+ #include "strata/prefill/pf_fused_override.hpp"
+ #include "strata/prefill/staged_group_rule.hpp"
+@@ -1792,13 +1793,18 @@
+     release();
+ }
+ 
+-bool Prefill::reserve_taps(const std::vector<int>& layers, int64_t cap_rows, int64_t n_embd, std::string& err) {
++bool Prefill::reserve_taps(const std::vector<int>& layers, int64_t cap_rows, int64_t n_embd, std::string& err, bool block_input) {
++    tap_block_ = block_input;
+ #if defined(STRATA_HAVE_DFLASH2)
+     tap_layers_ = layers;
+     tap_cap_ = cap_rows;
+     if (tap_dev_ != nullptr) return true;
+-    size_t mine = 0;   // a layer split's stage keeps the taps of the layers it runs (the others arrive from the other stages)
+-    for (int l : layers) if (l >= stage_lb_ && (stage_le_ < 0 || l < stage_le_)) ++mine;
++    size_t mine = layers.size();   // before init, reserve an upper bound; afterwards count this stage's physical tap layers
++    if (impl_->g != nullptr) {
++        const auto style = block_input ? core::tap_plan::Style::BlockInput : core::tap_plan::Style::Output;
++        const int nl = (int) impl_->g->n_layers;
++        mine = core::tap_plan::stage_layers(layers, style, (int) stage_lb_, stage_le_ < 0 ? nl : (int) stage_le_, nl).size();
++    }
+     if (mine == 0) return true;
+     if (cudaMalloc((void**) &tap_dev_, (size_t) cap_rows * mine * (size_t) n_embd * 4) != cudaSuccess) {
+         (void) cudaGetLastError();
+@@ -4362,8 +4368,9 @@
+     std::vector<int> tap_slot;
+     // the taps of the layers THIS stage runs (the whole model without a split), at [row][its taps][n_embd]; on a split the callback of each stage
+     // gets its own share and the engine lands them on the drafter's card
+-    tap_local_.clear();
+-    for (int l : tap_layers_) if (l >= stage_lb_ && (stage_le_ < 0 || l < stage_le_) && l < g.n_layers - 1) tap_local_.push_back(l);
++    const auto style = tap_block_ ? core::tap_plan::Style::BlockInput : core::tap_plan::Style::Output;
++    tap_local_ = core::tap_plan::stage_layers(tap_layers_, style, (int) stage_lb_,
++                                             stage_le_ < 0 ? (int) g.n_layers : (int) stage_le_, (int) g.n_layers);
+     if (!tap_local_.empty()) {
+         if (tap_dev_ == nullptr &&
+             cudaMalloc((void**) &tap_dev_, (size_t) tap_cap_ * tap_local_.size() * (size_t) g.n_embd * 4) != cudaSuccess) {
+@@ -5163,6 +5170,16 @@
+                     gr_mix_r(m.R, m.grs, (const float*) wn->data, m.gated, m.mixed, m.mixed_bf, T, m.cs, m.mixed_h,
+                              m.mixed_bf_lo);
+                 }
++#if defined(STRATA_HAVE_DFLASH2)
++#ifdef STRATA_WITH_LOOP
++                if (tap_block_ && half == 0 && tap_rows > 0 && l < (int64_t) tap_slot.size() && tap_slot[(size_t) l] >= 0 &&
++                    strata::kernels::loop_tap_pass(stp, la_pf, loop_bypass_))
++#else
++                if (tap_block_ && half == 0 && tap_rows > 0 && l < (int64_t) tap_slot.size() && tap_slot[(size_t) l] >= 0)
++#endif
++                    strata::kernels::df2_tap_rows(m.mixed + (size_t) tap_t0 * N, tap_dev_ + (size_t) tap_slot[(size_t) l] * N,
++                                                  (int64_t) tap_local_.size() * N, N, 1, (int) tap_rows, m.cs);
++#endif
+ 
+                 if (wd_q8.data) {   // the HC GEMMs that read the scratch are enqueued: the next user waits for them
+                     core::NativeDense::hc_bf16_release(m.cs, 0, 0);
+@@ -7720,7 +7737,7 @@
+                 if (steered && !cv_fused)   // --control-vector-scaled
+                     strata::kernels::cvec_apply(m.R, l, T, D, nullptr, 0, nullptr, 0, false, m.cs);
+ #if defined(STRATA_HAVE_DFLASH2)
+-                if (half == 1 && tap_rows > 0 && tap_slot[(size_t) l] >= 0)   // DFlash2: this layer's completed output, mean of the streams
++                if (!tap_block_ && half == 1 && tap_rows > 0 && tap_slot[(size_t) l] >= 0)   // DFlash2: this layer's completed output, mean of the streams
+                     strata::kernels::df2_tap_rows(m.R + (size_t) tap_t0 * D, tap_dev_ + (size_t) tap_slot[(size_t) l] * N, (int64_t) tap_local_.size() * N, N,
+                                                   (int) HC, (int) tap_rows, m.cs);
+ #endif
+@@ -9035,6 +9052,10 @@
+     std::vector<int> tap_slot;
+     const bool tap_on = !tap_layers_.empty() && on_taps && segs.size() == 1 && LB == 0 && LE == L && tap_cap_ > 0;
+     if (tap_on) {
++        if (core::tap_plan::total(tap_layers_, (int) g.n_layers) != (int) tap_layers_.size()) {
++            err = "prefill: invalid DFlash2 tap layer";
++            return false;
++        }
+         if (tap_dev_ == nullptr &&
+             cudaMalloc((void**) &tap_dev_, (size_t) tap_cap_ * tap_layers_.size() * (size_t) g.n_embd * 4) != cudaSuccess) {
+             (void) cudaGetLastError();
+@@ -9043,7 +9064,12 @@
+             return false;
+         }
+         tap_slot.assign((size_t) g.n_layers, -1);
+-        for (size_t i = 0; i < tap_layers_.size(); ++i) tap_slot[(size_t) tap_layers_[i]] = (int) i;
++        const auto style = tap_block_ ? core::tap_plan::Style::BlockInput : core::tap_plan::Style::Output;
++        for (size_t i = 0; i < tap_layers_.size(); ++i) {
++            const int r = tap_layers_[i];
++            if (core::tap_plan::requested_ok(r, (int) g.n_layers))
++                tap_slot[(size_t) core::tap_plan::layer_of(r, style)] = (int) i;
++        }
+     } else if (!tap_layers_.empty()) {
+         err = "prefill (layer-major): the DFlash2 taps are not supported for this read";
+         return false;
+@@ -9158,7 +9184,7 @@
+                     if (strata::kernels::cvec().covers(l - 1))
+                         strata::kernels::cvec_apply(m.R, l - 1, T, D, nullptr, 0, nullptr, 0, false, cs);
+ #if defined(STRATA_HAVE_DFLASH2)
+-                    if (tap_on && tap_slot[(size_t) (l - 1)] >= 0) {   // layer l - 1 is complete: its tapped rows of this sub-chunk, mean of the streams
++                    if (!tap_block_ && tap_on && tap_slot[(size_t) (l - 1)] >= 0) {   // completed output of layer l - 1
+                         const int64_t lo = std::min<int64_t>(T, std::max<int64_t>(0, tap_s0 - t0));
+                         if (lo < T)
+                             strata::kernels::df2_tap_rows(m.R + lo * D,
+@@ -9310,6 +9336,15 @@
+                     if (gr_unfused()) gr_mix(m.xn, m.gated, m.mixed, m.mixed_bf, T, cs, m.mixed_h, m.mixed_bf_lo);
+                     else gr_mix_r(m.R, m.grs, (const float*) wn->data, m.gated, m.mixed, m.mixed_bf, T, cs, m.mixed_h,
+                                   m.mixed_bf_lo);
++#if defined(STRATA_HAVE_DFLASH2)
++                    if (tap_block_ && tap_on && half == 0 && l < (int64_t) tap_slot.size() && tap_slot[(size_t) l] >= 0) {
++                        const int64_t lo = std::min<int64_t>(T, std::max<int64_t>(0, tap_s0 - t0));
++                        if (lo < T)
++                            strata::kernels::df2_tap_rows(m.mixed + (size_t) lo * N,
++                                tap_dev_ + (size_t) (t0 + lo - tap_s0) * tap_layers_.size() * (size_t) N + (size_t) tap_slot[(size_t) l] * (size_t) N,
++                                (int64_t) tap_layers_.size() * N, N, 1, (int) (T - lo), cs);
++                    }
++#endif
+                     if (wd_q8.data) {   // the HC GEMMs that read the scratch are enqueued: the next user waits for them
+                         core::NativeDense::hc_bf16_release(cs, 0, 0);
+                         core::NativeDense::hc_bf16_release(cs, 1, 0);
+diff --git a/engine/src/program/generate.cpp b/engine/src/program/generate.cpp
+--- a/engine/src/program/generate.cpp
++++ b/engine/src/program/generate.cpp
+@@ -13708,13 +13708,11 @@
+             dland.nt.assign((size_t) n_stages, 0);
+             dland.slot0.assign((size_t) n_stages, 0);
+             dland.reached.assign((size_t) n_stages, 0);
++            const auto style = o.draft_tap_block ? strata::core::tap_plan::Style::BlockInput : strata::core::tap_plan::Style::Output;
+             for (int k = 0; k < n_stages; ++k) {
+                 const int64_t lb = k == 0 ? 0 : split_at[(size_t) k - 1], le = k + 1 < n_stages ? split_at[(size_t) k] : nl;
+-                for (int l : df2.tap_layers()) {
+-                    if (l < 0 || l >= nl - 1) continue;
+-                    if (l < lb) ++dland.slot0[(size_t) k];
+-                    else if (l < le) ++dland.nt[(size_t) k];
+-                }
++                dland.slot0[(size_t) k] = strata::core::tap_plan::slot0(df2.tap_layers(), style, (int) lb, (int) nl);
++                dland.nt[(size_t) k] = (int) strata::core::tap_plan::stage_layers(df2.tap_layers(), style, (int) lb, (int) le, (int) nl).size();
+             }
+             const strata::core::OnDevice on_d(df2.device());
+             dland.dev_id = df2.device();
+@@ -13729,7 +13727,7 @@
+                 if (dland.nt[(size_t) k] == 0) continue;
+                 const strata::core::OnDevice on_s(k == 0 ? 0 : stages[(size_t) k - 1]->dev);
+                 if (cudaStreamCreateWithFlags(&dland.cs[(size_t) k], cudaStreamNonBlocking) != cudaSuccess) { why = "the prompt tap copy stream"; return false; }
+-                if (!df2_stage_prefill(k).reserve_taps(df2.tap_layers(), 2048, g.n_embd, why)) return false;
++                if (!df2_stage_prefill(k).reserve_taps(df2.tap_layers(), 2048, g.n_embd, why, o.draft_tap_block)) return false;
+             }
+             return true;
+         };
+@@ -13764,7 +13762,7 @@
+             dland.first = first;
+             dland.flushed = -1;
+             for (auto& r : dland.reached) r = -1;
+-            for (int k = 0; k < n_stages; ++k) df2_stage_prefill(k).set_taps(df2.tap_layers(), first, 2048);
++            for (int k = 0; k < n_stages; ++k) df2_stage_prefill(k).set_taps(df2.tap_layers(), first, 2048, o.draft_tap_block);
+         };
+ #endif
+         if (use_df2) {   // DFlash2 in the serve loop: one card or a layer split (taps gathered onto the drafter's card), one request at a time
+@@ -13778,7 +13776,7 @@
+             else if (!(df2_chain ? ver.tapping_chain() : ver.tapping())) why_not = "the verifier keeps no taps here";
+             else if (!df2.bind(df2_on_last ? last_st->wt : wt, multi_gpu ? &last_st->head : &native_head, df2_vocab_path(), why_not, df2_first ? last_st->dev : -1) ||
+                      !df2.prepare(df2_chain ? df2.landing() : ver.tap_dev(), why_not) ||
+-                     !(multi_gpu ? df2_stage_prompt_taps_reserve(why_not) : sp.reserve_taps(df2.tap_layers(), 2048, g.n_embd, why_not))) {
++                     !(multi_gpu ? df2_stage_prompt_taps_reserve(why_not) : sp.reserve_taps(df2.tap_layers(), 2048, g.n_embd, why_not, o.draft_tap_block))) {
+                 if (why_not.empty()) why_not = "the drafter could not be set up";
+             }
+             if (!why_not.empty()) {
+@@ -20367,7 +20365,7 @@
+                                          "from a session file, or its log was evicted): it drafts poorly for the first rounds (the answers are the same)\n",
+                                  (long long) std::max<int64_t>(df2.last_missing, 1));
+                 if (multi_gpu) df2_stage_prompt_taps_begin(std::max<int64_t>(0, n - 2047));
+-                else sp.set_taps(df2.tap_layers(), std::max<int64_t>(0, n - 2047), 2048);
++                else sp.set_taps(df2.tap_layers(), std::max<int64_t>(0, n - 2047), 2048, o.draft_tap_block);
+             }
+ #endif
+             const int64_t read_from = reread_to > 0 ? 0 : resume;
+@@ -24337,7 +24335,7 @@
+ #if defined(STRATA_HAVE_DFLASH2)
+         if (use_df2) {   // the drafter's context: the last 2047 prompt rows' taps
+             df2.reset();
+-            prefill.set_taps(df2.tap_layers(), std::max<int64_t>(0, n_prompt - 2047), 2048);
++            prefill.set_taps(df2.tap_layers(), std::max<int64_t>(0, n_prompt - 2047), 2048, o.draft_tap_block);
+             prefill.on_taps = [&](const float* taps, int64_t rows, int64_t pos0, std::string& e) -> bool { df2_tap_dump(taps, rows, pos0, (int64_t) df2.tap_layers().size() * g.n_embd); return df2.context(taps, rows, pos0, e); };
+         }
+ #endif
+diff --git a/engine/sycl/src/kernels/cuda/dflash2.dp.cpp b/engine/sycl/src/kernels/cuda/dflash2.dp.cpp
+--- a/engine/sycl/src/kernels/cuda/dflash2.dp.cpp
++++ b/engine/sycl/src/kernels/cuda/dflash2.dp.cpp
+@@ -189,7 +189,8 @@
+ }
+ 
+ void df2_attention(const float* q, const float* kring, const float* vring, const float* kblk, const float* vblk, const int32_t* anchor_pos, int ring_slots,
+-                   int window, float* part, void* xq, float* xd, void* stream, const int64_t* tag, const int32_t* epoch_ptr) {
++                   int window, float* part, void* xq, float* xd, void* stream, const int64_t* tag, const int32_t* epoch_ptr, bool causal) {
++    if (causal) throw std::invalid_argument("df2_attention: causal attention is not supported on SYCL");
+     sycl::queue* qu = strata::q_of(stream);
+     static const int env_v = [] { const char* e = std::getenv("STRATA_DF2_ATTN"); return e ? std::atoi(e) : 0; }();
+     const int av = g_attn_variant != 0 ? g_attn_variant : env_v != 0 ? env_v : DF2_ATTN_AUTO;
+diff --git a/engine/sycl/src/prefill/prefill.cpp b/engine/sycl/src/prefill/prefill.cpp
+--- a/engine/sycl/src/prefill/prefill.cpp
++++ b/engine/sycl/src/prefill/prefill.cpp
+@@ -1139,7 +1139,9 @@
+ }
+ 
+ // DFlash2 prompt taps (single stage): staging for the completed output of each tapped layer for the last prompt rows; see include/strata/prefill/prefill.hpp
+-bool Prefill::reserve_taps(const std::vector<int>& layers, int64_t cap_rows, int64_t n_embd, std::string& err) {
++bool Prefill::reserve_taps(const std::vector<int>& layers, int64_t cap_rows, int64_t n_embd, std::string& err, bool block_input) {
++    tap_block_ = block_input;
++    if (block_input) { err = "prefill: block-input DFlash2 taps are not supported on SYCL"; return false; }
+     tap_layers_ = layers;
+     tap_cap_ = cap_rows;
+     if (tap_dev_ != nullptr) return true;
+@@ -2696,6 +2698,7 @@
+ bool Prefill::run_impl(const int64_t *tokens, int64_t n, int64_t pos0,
+                        std::string &err) try {
+     err.clear();
++    if (tap_block_ && !tap_layers_.empty()) { err = "prefill: block-input DFlash2 taps are not supported on SYCL"; return false; }
+     strata::kprof::phase("prompt");
+     Impl& m = *impl_;
+     const core::OnDevice on_device(m.device);
+diff --git a/engine/tests/core/dflash2_attention_mode_test.cpp b/engine/tests/core/dflash2_attention_mode_test.cpp
+new file mode 100644
+--- /dev/null
++++ b/engine/tests/core/dflash2_attention_mode_test.cpp
+@@ -0,0 +1,27 @@
++#include "strata/core/dflash2_attention_mode.hpp"
++#include "strata/kernels/dflash2_mask.hpp"
++#include "strata/kernels/dflash2.hpp"
++
++#include <type_traits>
++
++using AttentionSignature = void (*)(const float*, const float*, const float*, const float*, const float*, const int32_t*,
++                                    int, int, float*, void*, float*, void*, const int64_t*, const int32_t*, bool);
++static_assert(std::is_same_v<decltype(static_cast<AttentionSignature>(&strata::kernels::df2_attention)), AttentionSignature>,
++              "Update the attention call when the shared interface changes");
++
++int main() {
++    using strata::core::dflash2_causal_attention;
++    using strata::kernels::df2_block_key_visible;
++    if (dflash2_causal_attention("", "flash_next") ||
++        !dflash2_causal_attention("", "q4_lite") ||
++        !dflash2_causal_attention("causal", "flash_next") ||
++        dflash2_causal_attention("noncausal", "q4_lite") ||
++        dflash2_causal_attention("invalid", "flash_next") ||
++        !dflash2_causal_attention("invalid", "q4_lite")) return 1;
++    for (int row = 0; row < 8; ++row) {
++        for (int key = 0; key < 8; ++key) {
++            if (!df2_block_key_visible(false, row, key) ||
++                df2_block_key_visible(true, row, key) != (key <= row)) return 1;
++        }
++    }
++}
+diff --git a/engine/tests/core/dflash2_q4lite_test.cpp b/engine/tests/core/dflash2_q4lite_test.cpp
+--- a/engine/tests/core/dflash2_q4lite_test.cpp
++++ b/engine/tests/core/dflash2_q4lite_test.cpp
+@@ -60,7 +60,7 @@
+     return h;
+ }
+ 
+-void attention(Shape s, int anchor, int window, int slots, bool tc) {
++void attention(Shape s, int anchor, int window, int slots, bool tc, bool causal) {
+     const int width = s.heads * hd;
+     auto q = samples(rows * width, 42);
+     auto kr = samples(s.kv * slots * hd, 53), vr = samples(kr.size(), 67);
+@@ -78,9 +78,9 @@
+     check(cudaMemset(xd.p, 0xff, q.size() / 32 * sizeof(float)));
+     check(cudaMemset(xq.p, 0x80, q.size()));
+     if (s.heads == flash.heads)
+-        df2_attention(dq.p, dkr.p, dvr.p, dkb.p, dvb.p, dp.p, slots, window, part.p, xq.p, xd.p, nullptr, dt.p, de.p);
++        df2_attention(dq.p, dkr.p, dvr.p, dkb.p, dvb.p, dp.p, slots, window, part.p, xq.p, xd.p, nullptr, dt.p, de.p, causal);
+     else
+-        df2_attention(dq.p, dkr.p, dvr.p, dkb.p, dvb.p, dp.p, slots, window, s.heads, s.kv, part.p, xq.p, xd.p, nullptr, dt.p, de.p);
++        df2_attention(dq.p, dkr.p, dvr.p, dkb.p, dvb.p, dp.p, slots, window, s.heads, s.kv, part.p, xq.p, xd.p, nullptr, dt.p, de.p, causal);
+     check(cudaDeviceSynchronize());
+     check(cudaGetLastError());
+     const auto codes = xq.read(q.size());
+@@ -105,7 +105,7 @@
+                 const size_t from = (kh * slots + j % slots) * hd;
+                 add(kr.data() + from, vr.data() + from);
+             }
+-            for (int b = 0; b < rows; ++b) {
++            for (int b = 0; b < (causal ? r + 1 : rows); ++b) {
+                 const size_t from = (b * s.kv + kh) * hd;
+                 add(kb.data() + from, vb.data() + from);
+             }
+@@ -135,8 +135,8 @@
+     }
+     const double rel = std::sqrt(sum_error / sum_ref);
+     const uint64_t hash = digest(codes.data(), codes.size(), digest(scales.data(), scales.size() * sizeof(float)));
+-    std::printf("attention %d:%d anchor=%d window=%d tc=%d max_code=%d max_rel_scale=%.6f rel_rms=%.6f hash=%016llx\n",
+-                s.heads, s.kv, anchor, window, tc, worst_code, worst_scale, rel, (unsigned long long)hash);
++    std::printf("attention %d:%d anchor=%d window=%d tc=%d causal=%d max_code=%d max_rel_scale=%.6f rel_rms=%.6f hash=%016llx\n",
++                s.heads, s.kv, anchor, window, tc, causal, worst_code, worst_scale, rel, (unsigned long long)hash);
+     require(worst_code <= (tc ? 3 : 1) && worst_scale < (tc ? .015f : .0001f) && rel < .012, "attention disagrees with FP32 reference");
+ }
+ 
+@@ -280,9 +280,11 @@
+         const char* env = std::getenv("STRATA_DF2_ATTN_TC");
+         const bool tc = !env || env[0] != '0';
+         for (Shape s : {flash, qwen4}) {
+-            attention(s, 0, 2048, 2064, tc);
+-            attention(s, 97, 19, 32, tc);
+-            attention(s, 2183, 2048, 2064, tc);
++            for (bool causal : {false, true}) {
++                attention(s, 0, 2048, 2064, tc, causal);
++                attention(s, 97, 19, 32, tc, causal);
++                attention(s, 2183, 2048, 2064, tc, causal);
++            }
+             if (argc > 1) graph(argv[1], s);
+         }
+     } catch (const std::exception& e) {
+diff --git a/engine/tests/cuda/prefill_fused_iq_test.cpp b/engine/tests/cuda/prefill_fused_iq_test.cpp
+--- a/engine/tests/cuda/prefill_fused_iq_test.cpp
++++ b/engine/tests/cuda/prefill_fused_iq_test.cpp
+@@ -1121,7 +1121,7 @@
+             }
+         }
+         if (!mmq::built()) std::printf("no MMQ in this build: the fused path against the references alone\n");
+-        const std::vector<Pair> pairs = {
++        std::vector<Pair> pairs = {
+             {GGML_TYPE_IQ2_S, GGML_TYPE_Q2_0, "IQ2_S / Q2_0"},       {GGML_TYPE_IQ2_XXS, GGML_TYPE_Q2_0, "IQ2_XXS / Q2_0"},
+             {GGML_TYPE_IQ2_XS, GGML_TYPE_IQ4_NL, "IQ2_XS / IQ4_NL"}, {GGML_TYPE_IQ3_XXS, GGML_TYPE_IQ4_NL, "IQ3_XXS / IQ4_NL"},
+             {GGML_TYPE_IQ3_S, GGML_TYPE_IQ4_NL, "IQ3_S / IQ4_NL"},   {GGML_TYPE_IQ4_XS, GGML_TYPE_Q2_0, "IQ4_XS / Q2_0"},
+@@ -1147,6 +1147,11 @@
+             {(ggml_type) 145, (ggml_type) 146, "TQK6 + TQK7"},       {(ggml_type) 144, (ggml_type) 144, "TQ2_T + TQ2_T"},
+             // NVFP4 (ModelOpt packs: gate/up and down NVFP4, the blob's tail = the per-expert scales); STRATA_PF_FUSED=1 as the test sets it; CUDA sm_80+; against the reference alone
+             {GGML_TYPE_NVFP4, GGML_TYPE_NVFP4, "NVFP4 / NVFP4"}};
++        if (const char* mode = std::getenv("STRATA_QWEN4_IQ_PREFILL"); mode != nullptr && mode[0] == '1') {
++            pairs.push_back({GGML_TYPE_IQ2_XXS, GGML_TYPE_IQ2_XS, "Qwen4 IQ2_XXS / IQ2_XS"});
++            pairs.push_back({GGML_TYPE_IQ2_XS, GGML_TYPE_IQ2_S, "Qwen4 IQ2_XS / IQ2_S"});
++            pairs.push_back({GGML_TYPE_IQ2_S, GGML_TYPE_IQ3_XXS, "Qwen4 IQ2_S / IQ3_XXS"});
++        }
+         const char* only = nullptr;   // --only=NAME: the pairs whose name contains NAME
+         for (int i = 1; i < argc; ++i)
+             if (std::strncmp(argv[i], "--only=", 7) == 0) only = argv[i] + 7;

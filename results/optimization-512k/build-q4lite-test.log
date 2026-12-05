@@ -1,0 +1,20 @@
+[0/1] Re-running CMake...
+-- strata: compiled geometry q4_lite ($STRATA_ROOT/engine/include/strata/core/geometries/q4_lite.hpp)
+-- Strata: verify / batch windows hold up to 8 rows
+-- Strata: CUDA enabled, arch 89
+-- Strata: CUDA 13.2.86 cuBLASLt MXFP8 (VEC32_UE8M0) dense prefill enabled
+-- strata: pack/full/experts.bin absent - the expert arena load test is NOT registered
+-- Warning: ccache not found - consider installing it for faster compilation or disable this warning with GGML_CCACHE=OFF
+-- CMAKE_SYSTEM_PROCESSOR: x86_64
+-- GGML_SYSTEM_ARCH: x86
+-- x86 detected
+-- Adding CPU backend variant ggml-cpu: -march=native
+-- ggml version: 0.24.0
+-- ggml commit:  unknown
+-- Strata: Strata's own prompt kernels and the FP16 path
+-- strata tests: ON - cpu, cuda
+-- Configuring done (239.5s)
+-- Generating done (0.8s)
+-- Build files have been written to: $EXPERIMENT_ROOT/build
+[1/3] Building CXX object CMakeFiles/dflash2_q4lite_test.dir/tests/core/dflash2_q4lite_test.cpp.o
+[2/3] Linking CXX executable dflash2_q4lite_test

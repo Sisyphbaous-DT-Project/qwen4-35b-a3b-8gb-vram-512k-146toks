@@ -1,0 +1,46 @@
+old-a: starting strata
+old-a READY 524288 stop hold holdb {'pcie': 13.4, 'expert_slots': 1559, 'free_vram_mib': 850, 'resident_kv_cells': 32768, 'draft_vram_mib': 416}
+old-a warmup begin 18 tokens
+{"arm": "old-a", "case": "warmup", "prompt": 18, "new": 18, "reused": 0, "out": 48, "finish": "length", "first_s": 0.73034, "wall_s": 2.17546, "prefill_ms": 552.2, "decode_ms": 1475.7, "prefill_tps": 32.59688518652662, "decode_tps": 32.526936369180724, "accepted": 19, "offered": 23, "expert_file_reads": 0, "chunk": 0, "quality_n": 0, "quality_passed": 0, "token_hash": "7dcb0d7cd37ddd59", "pcie": 13.4, "expert_slots": 1559, "free_vram_mib": 850, "resident_kv_cells": 32768, "draft_vram_mib": 416}
+old-a 32768 begin 31716 tokens
+old-a 32768 PP 26624 31716 45503 585.1
+{"arm": "old-a", "case": "32768", "prompt": 31716, "new": 31716, "reused": 0, "out": 256, "finish": "length", "first_s": 52.66258, "wall_s": 58.52889, "prefill_ms": 52587.7, "decode_ms": 5895.9, "prefill_tps": 603.1068101476201, "decode_tps": 43.420003731406574, "accepted": 99, "offered": 115, "expert_file_reads": 0, "chunk": 1024, "quality_n": 3, "quality_passed": 3, "token_hash": "5aebc09f6a37c8bb", "pcie": 13.4, "expert_slots": 1559, "free_vram_mib": 850, "resident_kv_cells": 32768, "draft_vram_mib": 416}
+old-a 131072 begin 130219 tokens
+old-a 131072 PP 33792 130219 45746 738.7
+old-a 131072 PP 65536 130219 91010 720.1
+old-a 131072 PP 96256 130219 137080 702.2
+old-a 131072 PP 125952 130219 182383 690.6
+{"arm": "old-a", "case": "131072", "prompt": 130219, "new": 130219, "reused": 0, "out": 256, "finish": "length", "first_s": 190.34736, "wall_s": 195.844, "prefill_ms": 190229.5, "decode_ms": 5526.9, "prefill_tps": 684.5363100886035, "decode_tps": 46.31891295301164, "accepted": 94, "offered": 98, "expert_file_reads": 0, "chunk": 1024, "quality_n": 3, "quality_passed": 3, "token_hash": "ab71806c562b1153", "pcie": 13.4, "expert_slots": 1559, "free_vram_mib": 850, "resident_kv_cells": 32768, "draft_vram_mib": 416}
+optimized-a: starting strata
+optimized-a READY 524288 stop hold holdb {'pcie': 13.3, 'expert_slots': 1898, 'free_vram_mib': 877, 'resident_kv_cells': 20480, 'draft_vram_mib': 242}
+optimized-a warmup begin 18 tokens
+{"arm": "optimized-a", "case": "warmup", "prompt": 18, "new": 18, "reused": 0, "out": 48, "finish": "length", "first_s": 0.61666, "wall_s": 1.83625, "prefill_ms": 446.2, "decode_ms": 1249.7, "prefill_tps": 40.34065441506051, "decode_tps": 38.409218212370966, "accepted": 22, "offered": 36, "expert_file_reads": 0, "chunk": 0, "quality_n": 0, "quality_passed": 0, "token_hash": "e0e197ab43dd8433", "pcie": 13.3, "expert_slots": 1898, "free_vram_mib": 877, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+optimized-a 32768 begin 31716 tokens
+{"arm": "optimized-a", "case": "32768", "prompt": 31716, "new": 31716, "reused": 0, "out": 256, "finish": "length", "first_s": 22.70783, "wall_s": 28.02628, "prefill_ms": 22653.7, "decode_ms": 5340.8, "prefill_tps": 1400.036197177503, "decode_tps": 47.932893948472135, "accepted": 135, "offered": 180, "expert_file_reads": 0, "chunk": 2048, "quality_n": 3, "quality_passed": 3, "token_hash": "d472f1c0a0fe1db7", "pcie": 13.3, "expert_slots": 1898, "free_vram_mib": 877, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+optimized-a 131072 begin 130219 tokens
+optimized-a 131072 PP 59392 130219 49612 1197.1
+optimized-a 131072 PP 116736 130219 97510 1197.2
+{"arm": "optimized-a", "case": "131072", "prompt": 130219, "new": 130219, "reused": 0, "out": 256, "finish": "length", "first_s": 104.67239, "wall_s": 110.08966, "prefill_ms": 104539.8, "decode_ms": 5444.2, "prefill_tps": 1245.6404163773032, "decode_tps": 47.02251937842107, "accepted": 123, "offered": 172, "expert_file_reads": 0, "chunk": 2048, "quality_n": 3, "quality_passed": 3, "token_hash": "3399f692121004fc", "pcie": 13.3, "expert_slots": 1898, "free_vram_mib": 877, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+optimized-b: starting strata
+optimized-b READY 524288 stop hold holdb {'pcie': 13.3, 'expert_slots': 1786, 'free_vram_mib': 924, 'resident_kv_cells': 20480, 'draft_vram_mib': 242}
+optimized-b warmup begin 18 tokens
+{"arm": "optimized-b", "case": "warmup", "prompt": 18, "new": 18, "reused": 0, "out": 48, "finish": "length", "first_s": 0.81559, "wall_s": 2.07768, "prefill_ms": 594.4, "decode_ms": 1299.6, "prefill_tps": 30.282637954239572, "decode_tps": 36.93444136657433, "accepted": 23, "offered": 43, "expert_file_reads": 0, "chunk": 0, "quality_n": 0, "quality_passed": 0, "token_hash": "2eb8db7793bde124", "pcie": 13.3, "expert_slots": 1786, "free_vram_mib": 924, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+optimized-b 32768 begin 31716 tokens
+{"arm": "optimized-b", "case": "32768", "prompt": 31716, "new": 31716, "reused": 0, "out": 256, "finish": "length", "first_s": 22.4722, "wall_s": 28.62466, "prefill_ms": 22399.3, "decode_ms": 6185.1, "prefill_tps": 1415.937105177394, "decode_tps": 41.38979159593216, "accepted": 123, "offered": 177, "expert_file_reads": 0, "chunk": 2048, "quality_n": 3, "quality_passed": 3, "token_hash": "8f99ad295671b920", "pcie": 13.3, "expert_slots": 1786, "free_vram_mib": 924, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+optimized-b 131072 begin 130219 tokens
+optimized-b 131072 PP 59392 130219 48960 1213.1
+optimized-b 131072 PP 116736 130219 97154 1201.6
+{"arm": "optimized-b", "case": "131072", "prompt": 130219, "new": 130219, "reused": 0, "out": 256, "finish": "length", "first_s": 104.1699, "wall_s": 109.31801, "prefill_ms": 104024.8, "decode_ms": 5181.0, "prefill_tps": 1251.8072613453714, "decode_tps": 49.411310557807376, "accepted": 139, "offered": 183, "expert_file_reads": 0, "chunk": 2048, "quality_n": 3, "quality_passed": 3, "token_hash": "b3b9f7049d5958f5", "pcie": 13.3, "expert_slots": 1786, "free_vram_mib": 924, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+old-b: starting strata
+old-b READY 524288 stop hold holdb {'pcie': 13.3, 'expert_slots': 1499, 'free_vram_mib': 926, 'resident_kv_cells': 32768, 'draft_vram_mib': 416}
+old-b warmup begin 18 tokens
+{"arm": "old-b", "case": "warmup", "prompt": 18, "new": 18, "reused": 0, "out": 48, "finish": "length", "first_s": 1.06736, "wall_s": 2.53117, "prefill_ms": 708.6, "decode_ms": 1498.9, "prefill_tps": 25.402201524132092, "decode_tps": 32.023483888184664, "accepted": 18, "offered": 19, "expert_file_reads": 0, "chunk": 0, "quality_n": 0, "quality_passed": 0, "token_hash": "663b063cd30deb9f", "pcie": 13.3, "expert_slots": 1499, "free_vram_mib": 926, "resident_kv_cells": 32768, "draft_vram_mib": 416}
+old-b 32768 begin 31716 tokens
+old-b 32768 PP 19456 31716 45496 427.6
+{"arm": "old-b", "case": "32768", "prompt": 31716, "new": 31716, "reused": 0, "out": 256, "finish": "length", "first_s": 62.15039, "wall_s": 68.17371, "prefill_ms": 62064.1, "decode_ms": 6052.9, "prefill_tps": 511.02005829456965, "decode_tps": 42.29377653686663, "accepted": 106, "offered": 133, "expert_file_reads": 0, "chunk": 1024, "quality_n": 3, "quality_passed": 3, "token_hash": "2ff1d115dda97879", "pcie": 13.3, "expert_slots": 1499, "free_vram_mib": 926, "resident_kv_cells": 32768, "draft_vram_mib": 416}
+old-b 131072 begin 130219 tokens
+old-b 131072 PP 31744 130219 45004 705.4
+old-b 131072 PP 63488 130219 90928 698.2
+old-b 131072 PP 94208 130219 136958 687.9
+old-b 131072 PP 123904 130219 183370 675.7
+{"arm": "old-b", "case": "131072", "prompt": 130219, "new": 130219, "reused": 0, "out": 256, "finish": "length", "first_s": 194.82972, "wall_s": 200.92134, "prefill_ms": 194688.9, "decode_ms": 6118.4, "prefill_tps": 668.8568274822037, "decode_tps": 41.84100418410042, "accepted": 91, "offered": 126, "expert_file_reads": 0, "chunk": 1024, "quality_n": 3, "quality_passed": 3, "token_hash": "a013d6ccbd30e20e", "pcie": 13.3, "expert_slots": 1499, "free_vram_mib": 926, "resident_kv_cells": 32768, "draft_vram_mib": 416}

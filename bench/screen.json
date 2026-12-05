@@ -1,0 +1,31 @@
+[
+  {"name": "stock-a"},
+  {
+    "name": "aligned-taps",
+    "exe": "@STRATA_ROOT@/build-q4lite/strata",
+    "env": {"STRATA_DF2_ATTN_MODE": "noncausal"}
+  },
+  {
+    "name": "causal",
+    "exe": "@STRATA_ROOT@/build-q4lite/strata"
+  },
+  {
+    "name": "fused-iq",
+    "exe": "@STRATA_ROOT@/build-q4lite/strata",
+    "env": {"STRATA_QWEN4_IQ_PREFILL": "1", "STRATA_PF_FUSED": "1"},
+    "args": {"--prefill": "auto:4096"}
+  },
+  {
+    "name": "memory-and-draft",
+    "exe": "@STRATA_ROOT@/build-q4lite/strata",
+    "args": {
+      "--draft-model": "@MODEL_ROOT@/dflash2-selector-q4.pack",
+      "--draft-conf": "0.55",
+      "--kv-resident": "20480",
+      "--prefill": "auto:8192"
+    }
+  },
+  {
+    "name": "stock-b"
+  }
+]

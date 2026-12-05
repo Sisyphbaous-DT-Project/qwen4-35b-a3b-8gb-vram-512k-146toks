@@ -18,7 +18,7 @@ diff --git a/engine/include/strata/core/dflash2.hpp b/engine/include/strata/core
  //   block      8 rows: embed(anchor), embed(mask) x 7; per layer
  //                rms -> dynamic 2-tap conv (prepare) -> q, k, v -> q/k norm + rope -> attention over the ring + the block's own keys
  //                -> o -> conv (finish) + residual -> rms -> conv (prepare) -> gate/up -> silu*up -> down -> conv (finish) + residual
-@@ -46,7 +45,7 @@ class Dflash2Drafter {
+@@ -46,7 +45,7 @@
      Dflash2Drafter(const Dflash2Drafter&) = delete;
      Dflash2Drafter& operator=(const Dflash2Drafter&) = delete;
  
@@ -27,7 +27,7 @@ diff --git a/engine/include/strata/core/dflash2.hpp b/engine/include/strata/core
      bool load(const std::string& pack_path, int device, std::string& err);
      /// The target's embedding and head (and the draft vocabulary file, "" or missing: the whole head).
      /// `head_device` >= 0 and not this card's: the head sits on another card (a layer split's last stage); the draft vocabulary's rows are gathered there and
-@@ -77,7 +76,7 @@ class Dflash2Drafter {
+@@ -77,7 +76,7 @@
      int64_t ring_hi() const { return ring_hi_; }
  
      /// DEFERRED CONTEXT (batch slots): a round with no spare window rows needs no draft, so a slot's drafter skips its forward work for that round.  The committed
@@ -36,7 +36,7 @@ diff --git a/engine/include/strata/core/dflash2.hpp b/engine/include/strata/core
      /// them through context() (the same kernels, in order, so the ring ends up as if every row had been taken at once) when spare rows return.
      /// defer_rows returns where to write `n` rows of taps for positions pos0 ... (a position that does not follow the held run starts a new one); the caller
      /// fills them (and waits for the copy) before the next catch_up.
-@@ -103,7 +102,7 @@ class Dflash2Drafter {
+@@ -103,7 +102,7 @@
      /// `*cold` is also set when some of the window's rows could not be rebuilt (never logged).
      bool begin_request(const int32_t* ids, int64_t n, int64_t resume, bool* cold);
      /// RING LOG (STRATA_DF2_RING_LOG=0 turns it off, which restores the pre-log behaviour for A/Bs).  Every context update copies the activation rows the K/V of all
@@ -45,7 +45,7 @@ diff --git a/engine/include/strata/core/dflash2.hpp b/engine/include/strata/core
      /// into a host log of the lineage; a rebuild runs the layers' K/V projections, norms, rope and ring writes over the logged rows, with the same kernels, so the
      /// rebuilt K/V bytes are those of the original update.  A lineage replaced by another is moved (not copied) into a stash of STRATA_DF2_LOG_MIB (default 256) MiB.
      struct RingStats {
-@@ -126,13 +125,13 @@ class Dflash2Drafter {
+@@ -126,13 +125,13 @@
      uint64_t ring_scratch_bytes() const { return rb_bytes_; }   ///< VRAM of the rebuild scratch (0 until the first rebuild)
      /// Serve: rows [pos0, pos0 + n) were committed with these tokens (a prompt chunk, a prompt window, a decode window's accepted rows).
      void note_rows(const int32_t* toks, int64_t n, int64_t pos0);
@@ -61,7 +61,7 @@ diff --git a/engine/include/strata/core/dflash2.hpp b/engine/include/strata/core
      /// then the block for `anchor` (the last committed token, at pos0 + n_new).  `drafts` / `probs` get kDrafts entries (the
      /// selector's pick and its probability).  The taps pointer must be the same device buffer on every call (graphs are captured on it).
      bool draft(const float* taps_dev, int n_new, int64_t pos0, int32_t anchor, int32_t* drafts, float* probs, std::string& err);
-@@ -158,7 +157,7 @@ class Dflash2Drafter {
+@@ -158,7 +157,7 @@
      cudaStream_t stream() const { return cs_; }
      /// Diagnostics (STRATA_DF2_DUMP): the final normalized block rows of the last draft(), host copy.
      bool debug_rows(std::vector<float>& rows, std::string& err);
@@ -70,7 +70,7 @@ diff --git a/engine/include/strata/core/dflash2.hpp b/engine/include/strata/core
      bool debug_ring(std::vector<float>& kv, std::vector<int64_t>& tags, std::string& err);
  
      double ms_draft = 0, ms_gpu = 0, ms_ctx = 0, ms_capture = 0;
-@@ -193,6 +192,9 @@ class Dflash2Drafter {
+@@ -193,6 +192,9 @@
      bool make_streams(std::string& err);
      uint64_t vram_ = 0;
      bool q4_ = false;   // the pack's matrices are Q4_0 (tools/dflash2_pack.py --q4_0)
@@ -80,7 +80,7 @@ diff --git a/engine/include/strata/core/dflash2.hpp b/engine/include/strata/core
      int N_ = 2560, L_ = 5, NH_ = 32, NKV_ = 8, HD_ = 128, I_ = 7680, window_ = 2048, group_ = 16, rank_ = 256, mask_token_ = 0;
      float theta_ = 10000.0f, eps_ = 1e-6f;
      std::vector<int> taps_;
-@@ -215,7 +217,7 @@ class Dflash2Drafter {
+@@ -215,7 +217,7 @@
      int32_t* m_meta_ = nullptr;
      int32_t* h_out_ = nullptr;      ///< pinned: 7 draft tokens then 7 probabilities
      float* hp_out_ = nullptr;
@@ -89,7 +89,7 @@ diff --git a/engine/include/strata/core/dflash2.hpp b/engine/include/strata/core
      float *rt_ctx_ = nullptr, *rt_blk_ = nullptr;   ///< rope tables of the context rows and of the block rows: one allocation, rt_blk_ = rt_ctx_ + 8 * 128
      double* rope_inv_ = nullptr;   ///< theta^(-2 i / 128), once
      cudaEvent_t ev_hs_[2] = {};     ///< the selector's projection runs beside the head
-@@ -226,7 +228,7 @@ class Dflash2Drafter {
+@@ -226,7 +228,7 @@
      uint8_t* xqc_ = nullptr;        ///< the same for the context update, which runs beside the block
      float* xdc_ = nullptr;
      cudaStream_t cs2_ = nullptr;    ///< the context update's branch of the round graph
@@ -98,7 +98,7 @@ diff --git a/engine/include/strata/core/dflash2.hpp b/engine/include/strata/core
      bool fork_ = false;             ///< recording the forked graph: layer l's attention waits for ev_ctx_[l]
      float *fcy_ = nullptr, *hctx_ = nullptr, *kc_ = nullptr, *vc_ = nullptr;
      float *h_ = nullptr, *xn_ = nullptr, *xc_ = nullptr, *dyn_ = nullptr, *q_ = nullptr, *qn_ = nullptr, *k_ = nullptr, *v_ = nullptr, *kblk_ = nullptr;
-@@ -240,21 +242,21 @@ class Dflash2Drafter {
+@@ -240,21 +242,21 @@
      int64_t have_ctx_ = 0;
      // ---- ring log (see begin_request)
      static constexpr int kLogChunk = 256;   ///< positions per log chunk (allocated on first use: a window logged near the end of a long prompt costs 8 chunks)
@@ -125,7 +125,7 @@ diff --git a/engine/include/strata/core/dflash2.hpp b/engine/include/strata/core
      int64_t pend_pos0_ = -1;        ///< positions the update in flight will leave in h_log*
      int pend_n_ = 0;
      int64_t slot_pos_[kRing] = {};  ///< host shadow of the device ring tags: (epoch << 32 | position) of the row each slot holds, -1 none
-@@ -264,7 +266,7 @@ class Dflash2Drafter {
+@@ -264,7 +266,7 @@
      uint64_t rb_bytes_ = 0;
      void log_stage(int64_t pos0, int n);       ///< an update of rows [pos0, pos0 + n) is queued: remember where its h_log* rows go, mark the slots
      void log_flush();                          ///< after the stream sync: move the staged rows into the lineage's log
@@ -154,7 +154,7 @@ diff --git a/engine/include/strata/kernels/dflash2.hpp b/engine/include/strata/k
  constexpr int kDf2Hd = 128;            ///< head dim
  constexpr int kDf2Chunk = 128;         ///< keys per attention block
  constexpr int kDf2MaxChunks = 17;      ///< ceil((2047 context keys + 8 block keys) / kDf2Chunk)
-@@ -39,10 +39,13 @@ void df2_norm_rope(const float* in, int in_stride, const float* gamma, const int
+@@ -39,10 +39,13 @@
  /// out[slot(r)][c] = in[r][c], slot as above (the value half of the ring write).
  void df2_copy_rows(const float* in, float* out, const int32_t* pos, int slot_mod, int rows, int cols, void* stream);
  
@@ -184,7 +184,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
  #include <chrono>
  #include <cstdio>
  #include <cstdlib>
-@@ -51,7 +51,7 @@ Dflash2Drafter::~Dflash2Drafter() {
+@@ -51,7 +51,7 @@
      fr(rb_q_); fr(rb_d_); fr(rb_pos_);
      if (!blob_shared_) fr(blob_);
      fr(landing_); if (dpend_) cudaFreeHost(dpend_); fr(tag_); fr(d_meta_); fr(xq_); fr(xil_); fr(xqp_); fr(xdp_); fr(xqc_); fr(xdc_); fr(rt_ctx_); fr(rope_inv_);
@@ -193,7 +193,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
      fr(fcy_); fr(hctx_); fr(kc_); fr(vc_); fr(h_); fr(xn_); fr(xc_); fr(dyn_); fr(q_); fr(qn_); fr(k_); fr(v_); fr(kblk_); fr(ao_); fr(o_);
      fr(gate_); fr(up_); fr(mlp_); fr(part_); fr(fn_); fr(logits_); fr(topval_); fr(hsel_); fr(toptok_); fr(topscratch_);
      if (!dhead_shared_ && !blob_shared_) { fr(dvocab_); fr(dhead_); }
-@@ -62,6 +62,7 @@ Dflash2Drafter::~Dflash2Drafter() {
+@@ -62,6 +62,7 @@
      if (ev_fork_) cudaEventDestroy(ev_fork_);
      if (ev_join_) cudaEventDestroy(ev_join_);
      for (cudaEvent_t e : ev_ctx_) if (e) cudaEventDestroy(e);
@@ -201,7 +201,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
      if (ev_a_) cudaEventDestroy(ev_a_);
      if (ev_b_) cudaEventDestroy(ev_b_);
      free_ctx_batch();
-@@ -103,7 +104,7 @@ bool Dflash2Drafter::ensure_ctx_batch(std::string& err) {
+@@ -103,7 +104,7 @@
          using T = std::remove_pointer_t<std::remove_reference_t<decltype(*p)>>;
          return cudaMalloc((void**) p, n * sizeof(T)) == cudaSuccess;
      };
@@ -210,7 +210,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
      bool ok = dev(&cb->pos, B) && dev(&cb->rt, (size_t) B * 128) &&
                dev(&cb->xqc, (size_t) B * tap_n + 4096) && dev(&cb->xdc, (size_t) B * (tap_n / 32) + 64) &&
                dev(&cb->fcy, (size_t) B * N_) && dev(&cb->kc, (size_t) B * NKV_ * HD_) &&
-@@ -195,6 +196,7 @@ bool Dflash2Drafter::load(const std::string& path, int device, std::string& err)
+@@ -195,6 +196,7 @@
      std::string index(hdr[2], ' ');
      if (std::fread(index.data(), 1, hdr[2], f) != hdr[2]) { err = "dflash2: the pack's index is cut short"; return false; }
      const long data_off = 12 + (long) hdr[2];
@@ -218,7 +218,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
      uint64_t total = 0;
      for (size_t i = 0; i < index.size();) {
          const size_t j = index.find('\n', i);
-@@ -214,6 +216,9 @@ bool Dflash2Drafter::load(const std::string& path, int device, std::string& err)
+@@ -214,6 +216,9 @@
              else if (key == "window") window_ = std::atoi(c);
              else if (key == "rope_theta") theta_ = (float) std::atof(c);
              else if (key == "eps") eps_ = (float) std::atof(c);
@@ -228,7 +228,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
              else if (key == "conv_group") group_ = std::atoi(c);
              else if (key == "rank") rank_ = std::atoi(c);
              else if (key == "mask_token") mask_token_ = std::atoi(c);
-@@ -223,14 +228,86 @@ bool Dflash2Drafter::load(const std::string& path, int device, std::string& err)
+@@ -223,14 +228,86 @@
                  for (const char* q = c; *q;) { taps_.push_back(std::atoi(q)); while (*q && *q != ',') ++q; if (*q == ',') ++q; }
              }
          } else if (std::sscanf(line.c_str(), "t %255s %63s %lld %lld %lld %lld", a, b, &v1, &v2, &v3, &v4) == 6) {
@@ -317,7 +317,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
          return false;
      }
      if (cudaMalloc((void**) &blob_, total) != cudaSuccess) { err = "dflash2: the pack does not fit in VRAM (" + std::to_string(total >> 20) + " MiB)"; return false; }
-@@ -286,12 +363,13 @@ bool Dflash2Drafter::make_streams(std::string& err) {
+@@ -286,12 +363,13 @@
          err = "dflash2: stream";
          return false;
      }
@@ -333,7 +333,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
          if (cudaEventCreateWithFlags(&ev_ctx_[l], cudaEventDisableTiming) != cudaSuccess) { err = "dflash2: events"; return false; }
      if (const char* e = std::getenv("STRATA_DF2_PROFILE"); e && e[0] == '1') prof_ = new Prof();
      if (const char* e = std::getenv("STRATA_DF2_TIMING"); e && e[0] == '1') {
-@@ -310,13 +388,17 @@ bool Dflash2Drafter::alloc(std::string& err) {
+@@ -310,13 +388,17 @@
          return true;
      };
      const size_t B = kRows;
@@ -355,7 +355,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
      for (int l = 0; ok && l < L_; ++l) ok = dev(&kring_[l], (size_t) kRing * NKV_ * HD_) && dev(&vring_[l], (size_t) kRing * NKV_ * HD_);
      if (!ok) { err = "dflash2: the drafter's buffers do not fit in VRAM"; return false; }
      void* hd = nullptr;
-@@ -336,10 +418,10 @@ bool Dflash2Drafter::alloc(std::string& err) {
+@@ -336,10 +418,10 @@
      cudaMemset(tag_, 0xff, (size_t) kRing * 8);   // -1: no slot holds a context row yet
      for (int64_t& t : slot_pos_) t = -1;
      init_ring_log();
@@ -370,7 +370,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
      for (int l = 0; l < L_; ++l) { cudaMemset(kring_[l], 0, (size_t) kRing * NKV_ * HD_ * 4); cudaMemset(vring_[l], 0, (size_t) kRing * NKV_ * HD_ * 4); }
      return cudaDeviceSynchronize() == cudaSuccess;
  }
-@@ -403,6 +485,14 @@ bool Dflash2Drafter::bind(const WeightTable& wt, const NativeHead* head, const s
+@@ -403,6 +485,14 @@
      const void* hw = head->weights();
      const int64_t row_bytes = (int64_t) head->row_bytes();
      int64_t head_rows = row_bytes > 0 ? (int64_t) (head->weight_bytes() / (uint64_t) row_bytes) : 0;
@@ -385,7 +385,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
      if (!vocab.empty() && shared_.rows != nullptr && !std::getenv("STRATA_DF2_SHARE_HEAD_OFF") && shared_.type == head->type() &&
          shared_.n == (int64_t) vocab.size() && shared_.vocab_host != nullptr && *shared_.vocab_host == vocab && shared_.vocab_dev != nullptr) {
          // DF-05: the MTP drafter gathered these very rows (same vocabulary ids in the same order, the main head's own layout and type): use them
-@@ -524,7 +614,7 @@ bool Dflash2Drafter::record_context(const float* taps, int n, cudaStream_t cs, s
+@@ -524,7 +614,7 @@
          stamp("gemm:fc");
          df2_rms_quant(fcy_, f32("hidden_norm.weight"), nullptr, n, N_, eps_, xqc_, xdc_, cs);
          stamp("df2_rms_quant");
@@ -394,7 +394,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
              cudaMemcpyAsync(h_logq_, xqc_, (size_t) n * N_, cudaMemcpyDeviceToHost, cs);
              cudaMemcpyAsync(h_logd_, xdc_, (size_t) n * (N_ / 32) * 4, cudaMemcpyDeviceToHost, cs);
          }
-@@ -556,22 +646,22 @@ bool Dflash2Drafter::record_block(cudaStream_t cs, std::string& err, bool rope)
+@@ -556,22 +646,22 @@
              const std::string op = p + "self_attn.o_proj.weight";
              if (!skip_part("tiny")) gemm({akp.c_str()}, {dyn_}, B, cs, xqp_, xdp_);
              stamp("gemm:akp");
@@ -421,7 +421,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
              stamp("df2_conv_quant");
              if (!skip_part("mlp")) gemm({gp.c_str(), up.c_str()}, {gate_, up_}, B, cs, xqp_, xdp_);
              stamp("gemm:gp");
-@@ -581,7 +671,7 @@ bool Dflash2Drafter::record_block(cudaStream_t cs, std::string& err, bool rope)
+@@ -581,7 +671,7 @@
              stamp("gemm:mlp.down_proj");
              // the next layer's input norm, or after the last layer the final norm (-> fn_, the rows the head and the selector read)
              const std::string next_gamma = l + 1 < L_ ? "layers." + std::to_string(l + 1) + ".input_layernorm.weight" : std::string("norm.weight");
@@ -430,7 +430,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
              stamp("df2_conv_rms_quant");
          }
          native_quantize_q8_1(fn_ + N_, xq_, N_, ndraft_, cs);   // rows 1..7, the head's format
-@@ -642,16 +732,17 @@ bool Dflash2Drafter::capture(int n, const float* taps, std::string& err) {
+@@ -642,16 +732,17 @@
      if (fork_) cudaStreamWaitEvent(cs_, ev_join_, 0);
      fork_ = false;
      cudaGraph_t graph = nullptr;
@@ -454,7 +454,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
      return true;
  }
  
-@@ -679,7 +770,7 @@ bool Dflash2Drafter::clone_bind(const Dflash2Drafter& parent, std::string& err)
+@@ -679,7 +770,7 @@
  }
  
  bool Dflash2Drafter::copy_state_from(Dflash2Drafter& src, std::string& err) {
@@ -463,7 +463,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
      if (!src.context_wait(err) || !context_wait(err)) return false;
      const OnDevice on_device(device_);
      if (cudaStreamSynchronize(src.cs_) != cudaSuccess || cudaStreamSynchronize(cs_) != cudaSuccess) { err = "dflash2: sync before a state copy"; return false; }
-@@ -715,7 +806,7 @@ bool Dflash2Drafter::catch_up(int64_t upto, std::string& err) {
+@@ -715,7 +806,7 @@
      const Clock::time_point t0 = Clock::now();
      const OnDevice on_device(device_);
      const size_t row = taps_.size() * (size_t) N_;
@@ -472,7 +472,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
      upto = std::min<int64_t>(upto, dpend_hi_);
      int64_t replayed = 0;
      while (from < upto) {
-@@ -767,7 +858,7 @@ bool Dflash2Drafter::prepare(const float* taps, std::string& err) {
+@@ -767,7 +858,7 @@
  // prefix, a parked conversation brought back) leaves the part of the first draft's window [n - 2047, resume) either overwritten by the later positions
  // (the slots are position % 2064) or never written for this lineage.  The drafts are then poor until the window refills, and the engine said nothing for the
  // first kind.  The K/V rows are a function of the quantized hidden rows (codes and block scales after hidden_norm) alone, so those rows are logged as the
@@ -481,7 +481,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
  // same bytes, so the rebuilt K/V rows are bitwise those of the original update.
  bool Dflash2Drafter::Lineage::logged(int64_t pos) const {
      const size_t c = (size_t) (pos / kLogChunk);
-@@ -781,12 +872,12 @@ uint64_t Dflash2Drafter::Lineage::bytes() const {
+@@ -781,12 +872,12 @@
      return b;
  }
  
@@ -497,7 +497,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
          c->ok.assign((size_t) kLogChunk, 0);
          chunks[chunk] = std::move(c);
      } else if (chunks[chunk].use_count() > 1) {
-@@ -795,7 +886,7 @@ Dflash2Drafter::LogChunk& Dflash2Drafter::Lineage::writable(size_t chunk) {
+@@ -795,7 +886,7 @@
      return *chunks[chunk];
  }
  
@@ -506,7 +506,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
      keep = std::max<int64_t>(0, keep);
      const size_t c0 = (size_t) (keep / kLogChunk);
      for (size_t c = c0 + 1; c < chunks.size(); ++c) chunks[c].reset();
-@@ -804,7 +895,7 @@ void Dflash2Drafter::Lineage::truncate(int64_t keep) {
+@@ -804,7 +895,7 @@
          if (keep % kLogChunk == 0) {
              chunks[c0].reset();
          } else {
@@ -515,7 +515,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
              for (int i = (int) (keep % kLogChunk); i < kLogChunk; ++i) ch.ok[(size_t) i] = 0;
          }
      }
-@@ -877,15 +968,20 @@ void Dflash2Drafter::log_stage(int64_t pos0, int n) {
+@@ -877,15 +968,20 @@
  
  void Dflash2Drafter::log_flush() {
      if (!log_on_ || pend_pos0_ < 0) return;
@@ -542,7 +542,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
  }
  
  bool Dflash2Drafter::rebuild(int64_t lo, int64_t hi, int64_t* rebuilt, int64_t* missing, std::string& err) {
-@@ -902,9 +998,10 @@ bool Dflash2Drafter::rebuild(int64_t lo, int64_t hi, int64_t* rebuilt, int64_t*
+@@ -902,9 +998,10 @@
      if (pos.empty()) return true;
      const OnDevice on_device(device_);
      const size_t rows = pos.size();
@@ -554,7 +554,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
              cudaMalloc((void**) &rb_pos_, (cap + kRows) * sizeof(int32_t)) != cudaSuccess) {
              if (rb_q_) cudaFree(rb_q_);
              if (rb_d_) cudaFree(rb_d_);
-@@ -913,19 +1010,19 @@ bool Dflash2Drafter::rebuild(int64_t lo, int64_t hi, int64_t* rebuilt, int64_t*
+@@ -913,19 +1010,19 @@
              err = "dflash2: the ring rebuild's scratch does not fit";
              return false;
          }
@@ -581,7 +581,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
      }
      h_meta_[18] = epoch_;
      std::atomic_thread_fence(std::memory_order_seq_cst);
-@@ -941,7 +1038,7 @@ bool Dflash2Drafter::rebuild(int64_t lo, int64_t hi, int64_t* rebuilt, int64_t*
+@@ -941,7 +1038,7 @@
      for (size_t r0 = 0; ok && r0 < rows; r0 += kRows) {
          const int m = (int) std::min<size_t>(kRows, rows - r0);
          try { kernels::df2_rope_table_inv(rb_pos_ + r0, m, rope_inv_, rt_ctx_, cs_); } catch (const std::exception& e) { err = e.what(); ok = false; break; }
@@ -590,7 +590,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
      }
      fork_ = was_fork;
      if (!ok) return false;
-@@ -1002,7 +1099,7 @@ bool Dflash2Drafter::begin_request(const int32_t* ids, int64_t n, int64_t resume
+@@ -1002,7 +1099,7 @@
          copy.chunks = cur_.chunks;
          stash_push(std::move(copy));
      }
@@ -599,7 +599,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
      if (!covered) cur_.hist.assign(ids, ids + resume);
      // the window the first draft reads, below `resume` (the prompt's own taps cover [resume, n)): every slot that does not hold its row is rebuilt from the log
      int64_t rebuilt = 0, missing = 0;
-@@ -1036,7 +1133,7 @@ bool Dflash2Drafter::begin_request(const int32_t* ids, int64_t n, int64_t resume
+@@ -1036,7 +1133,7 @@
  
  void Dflash2Drafter::note_rows(const int32_t* toks, int64_t n, int64_t pos0) {
      if (pos0 < 0) return;
@@ -608,7 +608,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
      if ((int64_t) cur_.hist.size() < pos0) return;   // a gap: the history stops being a prefix, so it stays where it is (the next begin_request starts over)
      cur_.hist.insert(cur_.hist.end(), toks, toks + n);
  }
-@@ -1066,16 +1163,7 @@ bool Dflash2Drafter::context(const float* taps, int64_t n, int64_t pos0, std::st
+@@ -1066,16 +1163,7 @@
                  err = std::string("dflash2: ") + cudaGetErrorString(cudaGetLastError());
                  return false;
              }
@@ -629,7 +629,7 @@ diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
 diff --git a/engine/src/kernels/cuda/dflash2.cu b/engine/src/kernels/cuda/dflash2.cu
 --- a/engine/src/kernels/cuda/dflash2.cu
 +++ b/engine/src/kernels/cuda/dflash2.cu
-@@ -182,28 +182,29 @@ __global__ void copy_rows_kernel(const float* __restrict__ in, float* __restrict
+@@ -182,13 +182,13 @@
      out[slot_mod > 0 ? ((size_t) (c / HD) * slot_mod + slot) * HD + c % HD : (size_t) slot * cols + c] = in[i];
  }
  
@@ -645,7 +645,7 @@ diff --git a/engine/src/kernels/cuda/dflash2.cu b/engine/src/kernels/cuda/dflash
                                                         const int64_t* __restrict__ tag, const int32_t* __restrict__ epoch_ptr) {
      __shared__ __align__(16) float Qs[32 * AS];
      __shared__ __align__(16) float Ks[32 * AS];   // the K tile, then the V tile
-     __shared__ __align__(16) float Ps[32 * PS];
+@@ -196,14 +196,15 @@
      __shared__ float Sc[32 * 33];
      __shared__ float m_s[32], l_s[32], corr_s[32];
      __shared__ unsigned char kvalid[32];   // key t of the tile holds the context row it should (ring tags, serve: a ring left by another conversation)
@@ -663,7 +663,7 @@ diff --git a/engine/src/kernels/cuda/dflash2.cu b/engine/src/kernels/cuda/dflash
      if (k_begin >= nkeys) {
          for (int i = tid; i < 32 * 130; i += 128) pbase[i] = (i % 130 == 0) ? -INFINITY : 0.0f;
          return;
-@@ -212,7 +213,7 @@ __global__ void __launch_bounds__(128) attn_part_kernel(const float* __restrict_
+@@ -212,7 +213,7 @@
      for (int i = tid; i < 32 * HD / 4; i += 128) {   // Q: 32 queries x 128, float4
          const int a = i / (HD / 4), d4 = i % (HD / 4);
          const int row = a >> 2, g = a & 3;
@@ -672,7 +672,7 @@ diff --git a/engine/src/kernels/cuda/dflash2.cu b/engine/src/kernels/cuda/dflash
          v.x *= scale; v.y *= scale; v.z *= scale; v.w *= scale;
          *reinterpret_cast<float4*>(&Qs[a * AS + d4 * 4]) = v;
      }
-@@ -231,7 +232,7 @@ __global__ void __launch_bounds__(128) attn_part_kernel(const float* __restrict_
+@@ -231,7 +232,7 @@
              const int i = tid + u * 128, t = i / (HD / 4), d4 = i % (HD / 4), k = k0 + t;
              float4 v = make_float4(0.f, 0.f, 0.f, 0.f);
              if (k < nctx) v = *reinterpret_cast<const float4*>(ring + ((size_t) kvh * ring_slots + (lo + k) % ring_slots) * HD + d4 * 4);
@@ -681,7 +681,7 @@ diff --git a/engine/src/kernels/cuda/dflash2.cu b/engine/src/kernels/cuda/dflash
              reg[u] = v;
          }
      };
-@@ -372,7 +373,7 @@ constexpr int PS_H = 40;    // 16-byte aligned FP16 P[q][t] stride (80 B = 32 ke
+@@ -372,7 +373,7 @@
  __global__ void __launch_bounds__(128) attn_part_wmma_gfx11_kernel(
      const float* __restrict__ q, const float* __restrict__ kring, const float* __restrict__ vring,
      const float* __restrict__ kblk, const float* __restrict__ vblk,
@@ -690,7 +690,7 @@ diff --git a/engine/src/kernels/cuda/dflash2.cu b/engine/src/kernels/cuda/dflash
      const int64_t* __restrict__ tag, const int32_t* __restrict__ epoch_ptr) {
  #if STRATA_DF2_WMMA_GFX11
      __shared__ __align__(16) _Float16 Qs[32 * AS_H];
-@@ -385,15 +386,16 @@ __global__ void __launch_bounds__(128) attn_part_wmma_gfx11_kernel(
+@@ -385,7 +386,8 @@
      __shared__ float m_s[32], l_s[32], corr_s[32];
      __shared__ unsigned char kvalid[32];
  
@@ -700,7 +700,7 @@ diff --git a/engine/src/kernels/cuda/dflash2.cu b/engine/src/kernels/cuda/dflash
      const int wave = tid >> 5, lane = tid & 31, l16 = lane & 15, hi = lane >> 4;
      const int s = *anchor_pos;
      const int lo = s - (window - 1) > 0 ? s - (window - 1) : 0;
-     const int nctx = s - lo;
+@@ -393,7 +395,7 @@
      const int nkeys = nctx + kDf2Rows;
      const int k_begin = chunk * kDf2Chunk;
      const int64_t ep = tag != nullptr ? ((int64_t) *epoch_ptr << 32) : 0;
@@ -709,7 +709,7 @@ diff --git a/engine/src/kernels/cuda/dflash2.cu b/engine/src/kernels/cuda/dflash
      if (k_begin >= nkeys) {
          for (int i = tid; i < 32 * 130; i += 128) pbase[i] = (i % 130 == 0) ? -INFINITY : 0.0f;
          return;
-@@ -402,7 +404,7 @@ __global__ void __launch_bounds__(128) attn_part_wmma_gfx11_kernel(
+@@ -402,7 +404,7 @@
      for (int i = tid; i < 32 * HD / 4; i += 128) {
          const int a = i / (HD / 4), d4 = i % (HD / 4);
          const int row = a >> 2, g = a & 3;
@@ -718,7 +718,7 @@ diff --git a/engine/src/kernels/cuda/dflash2.cu b/engine/src/kernels/cuda/dflash
          _Float16 h4[4] = {(_Float16) (v.x * scale), (_Float16) (v.y * scale), (_Float16) (v.z * scale), (_Float16) (v.w * scale)};
          *reinterpret_cast<uint2*>(&Qs[a * AS_H + d4 * 4]) = *reinterpret_cast<const uint2*>(h4);
      }
-@@ -423,7 +425,7 @@ __global__ void __launch_bounds__(128) attn_part_wmma_gfx11_kernel(
+@@ -423,7 +425,7 @@
              const int i = tid + u * 128, t = i / (HD / 4), d4 = i % (HD / 4), k = k0 + t;
              float4 v = make_float4(0.f, 0.f, 0.f, 0.f);
              if (k < nctx) v = *reinterpret_cast<const float4*>(ring + ((size_t) kvh * ring_slots + (lo + k) % ring_slots) * HD + d4 * 4);
@@ -727,7 +727,7 @@ diff --git a/engine/src/kernels/cuda/dflash2.cu b/engine/src/kernels/cuda/dflash
              reg[u] = v;
          }
      };
-@@ -534,7 +536,7 @@ __global__ void __launch_bounds__(128) attn_part_wmma_gfx11_kernel(
+@@ -534,7 +536,7 @@
      }
  #else
      (void) q; (void) kring; (void) vring; (void) kblk; (void) vblk; (void) anchor_pos;
@@ -736,7 +736,7 @@ diff --git a/engine/src/kernels/cuda/dflash2.cu b/engine/src/kernels/cuda/dflash
      __builtin_trap();
  #endif
  }
-@@ -586,7 +588,7 @@ constexpr int VS16 = 36;    // 32 bf16 + 4 pad (8-byte aligned)
+@@ -586,7 +588,7 @@
  __global__ void __launch_bounds__(128) attn_part_tc_kernel(
      const float* __restrict__ q, const float* __restrict__ kring, const float* __restrict__ vring,
      const float* __restrict__ kblk, const float* __restrict__ vblk,
@@ -745,7 +745,7 @@ diff --git a/engine/src/kernels/cuda/dflash2.cu b/engine/src/kernels/cuda/dflash
      const int64_t* __restrict__ tag, const int32_t* __restrict__ epoch_ptr) {
  #if STRATA_DF2_TC_SM80
      __shared__ __align__(16) uint16_t Qs[32 * AS16];        // 8,704 B
-@@ -599,7 +601,8 @@ __global__ void __launch_bounds__(128) attn_part_tc_kernel(
+@@ -599,7 +601,8 @@
      __shared__ float m_s[32], l_s[32], corr_s[32];
      __shared__ unsigned char kvalid[32];
  
@@ -755,7 +755,7 @@ diff --git a/engine/src/kernels/cuda/dflash2.cu b/engine/src/kernels/cuda/dflash
      const int warp = tid >> 5, lane = tid & 31;
      const int wq = warp >> 1;      // 0..1: 16 queries each
      const int wk = warp & 1;       // 0..1: 16 keys (S) or 64 dims (PV)
-@@ -612,7 +615,7 @@ __global__ void __launch_bounds__(128) attn_part_tc_kernel(
+@@ -612,7 +615,7 @@
      const int nkeys = nctx + kDf2Rows;
      const int k_begin = chunk * kDf2Chunk;
      const int64_t ep = tag != nullptr ? ((int64_t) *epoch_ptr << 32) : 0;
@@ -764,7 +764,7 @@ diff --git a/engine/src/kernels/cuda/dflash2.cu b/engine/src/kernels/cuda/dflash
      if (k_begin >= nkeys) {
          for (int i = tid; i < 32 * 130; i += 128) pbase[i] = (i % 130 == 0) ? -INFINITY : 0.0f;
          return;
-@@ -629,7 +632,7 @@ __global__ void __launch_bounds__(128) attn_part_tc_kernel(
+@@ -629,7 +632,7 @@
      for (int i = tid; i < 32 * (HD / 4); i += 128) {
          const int a = i / (HD / 4), d4 = i % (HD / 4);
          const int row = a >> 2, gq = a & 3;
@@ -773,7 +773,7 @@ diff --git a/engine/src/kernels/cuda/dflash2.cu b/engine/src/kernels/cuda/dflash
          const uint32_t p0 = f2bf16x2(v.x * scale, v.y * scale);
          const uint32_t p1 = f2bf16x2(v.z * scale, v.w * scale);
          *reinterpret_cast<uint2*>(&Qs[a * AS16 + d4 * 4]) = make_uint2(p0, p1);
-@@ -647,7 +650,7 @@ __global__ void __launch_bounds__(128) attn_part_tc_kernel(
+@@ -647,7 +650,7 @@
              const int i = tid + u * 128, t = i / (HD / 4), d4 = i % (HD / 4), k = k0 + t;
              float4 v = make_float4(0.f, 0.f, 0.f, 0.f);
              if (k < nctx) v = *reinterpret_cast<const float4*>(ring + ((size_t) kvh * ring_slots + (lo + k) % ring_slots) * HD + d4 * 4);
@@ -782,7 +782,7 @@ diff --git a/engine/src/kernels/cuda/dflash2.cu b/engine/src/kernels/cuda/dflash
              reg[u] = v;
          }
      };
-@@ -800,27 +803,27 @@ __global__ void __launch_bounds__(128) attn_part_tc_kernel(
+@@ -800,27 +803,27 @@
      }
  #else
      (void) q; (void) kring; (void) vring; (void) kblk; (void) vblk; (void) anchor_pos;
@@ -817,7 +817,7 @@ diff --git a/engine/src/kernels/cuda/dflash2.cu b/engine/src/kernels/cuda/dflash
  }
  
  // ---- Q8 GEMM for up to 8 activation columns (the drafter's matrices)
-@@ -1695,9 +1698,19 @@ void df2_copy_rows(const float* in, float* out, const int32_t* pos, int slot_mod
+@@ -1695,9 +1698,19 @@
  
  void df2_attention(const float* q, const float* kring, const float* vring, const float* kblk, const float* vblk, const int32_t* anchor_pos,
                     int ring_slots, int window, float* part, void* xq, float* xd, void* stream, const int64_t* tag, const int32_t* epoch) {
@@ -838,7 +838,7 @@ diff --git a/engine/src/kernels/cuda/dflash2.cu b/engine/src/kernels/cuda/dflash
          check("attn_part_wmma_gfx11");
      } else
  #elif !defined(__HIPCC__)
-@@ -1712,15 +1725,15 @@ void df2_attention(const float* q, const float* kring, const float* vring, const
+@@ -1712,15 +1725,15 @@
          return major >= 8;
      }();
      if (tc_ok) {
@@ -860,7 +860,7 @@ diff --git a/engine/src/kernels/cuda/dflash2.cu b/engine/src/kernels/cuda/dflash
 diff --git a/engine/src/program/generate.cpp b/engine/src/program/generate.cpp
 --- a/engine/src/program/generate.cpp
 +++ b/engine/src/program/generate.cpp
-@@ -6629,7 +6629,8 @@ int main(int argc, char** argv) {
+@@ -6655,7 +6655,8 @@
          return 2;
      }
      if (o.draft == "dflash2" && !o.draft_auto && o.draft_fallback != "mtp") {   // (unset or none)
@@ -870,7 +870,7 @@ diff --git a/engine/src/program/generate.cpp b/engine/src/program/generate.cpp
              std::fprintf(stderr, "strata generate: --draft dflash2 drafts without the MTP layer (--draft-fallback mtp loads it too) and needs --draft-model PACK, --spec 2 or more and --mtp-draft-vocab FILE (or --mtp DIR, for DIR/draft_vocab.bin)\n");
              return 2;
          }
-@@ -8397,7 +8398,20 @@ int main(int argc, char** argv) {
+@@ -8423,7 +8424,20 @@
                                : o.pipeline_windows > 0 ? "it does not run beside --pipeline-windows (the MTP's speculative next window has no DFlash2 counterpart); --pipeline-windows 0"
                                : o.draft_model.empty() ? "it needs --draft-model PACK (tools/dflash2_pack.py)" : nullptr;
              if (why == nullptr) {
@@ -890,9 +890,10 @@ diff --git a/engine/src/program/generate.cpp b/engine/src/program/generate.cpp
 +                };
 +                if (df2.load(o.draft_model, multi_gpu && last_st != nullptr && !df2_first ? last_st->dev : 0, err) && df2_matches_target(err)) {
                      use_df2 = true;
-                     // Per card class, from the measured A/Bs (notes-dflash2-p1.md, RESULTS-CONF.md 11-08; the numbers are in core/draft_cap.hpp): Strix Halo 8, Blackwell cc 12.0 with
-                     // at least 48 GB 8, other Blackwell 6; a 12 GB NVIDIA card is slower with DFlash2 than with the MTP at every cap but code, which only the user can know.
+                     // --draft-tap block-input reads the NEXT layer's input, so every pack tap needs a layer after it; the drafter allocated a landing row
+                     // for each tap and the verifier must keep exactly those (core/tap_plan.hpp).  A pack whose last target layer is the model's last-but-one
 diff --git a/engine/tests/core/dflash2_q4lite_test.cpp b/engine/tests/core/dflash2_q4lite_test.cpp
+new file mode 100644
 --- /dev/null
 +++ b/engine/tests/core/dflash2_q4lite_test.cpp
 @@ -0,0 +1,293 @@
@@ -1192,7 +1193,7 @@ diff --git a/engine/tests/core/dflash2_q4lite_test.cpp b/engine/tests/core/dflas
 diff --git a/terminal/serve/server.py b/terminal/serve/server.py
 --- a/terminal/serve/server.py
 +++ b/terminal/serve/server.py
-@@ -3875,7 +3875,7 @@ def mtp_retry_args(cfg: dict, exe: str | None, extra: list[str] | None = None) -
+@@ -3875,7 +3875,7 @@
      should), the choice was not DFlash2, or the MTP arguments are the same. Builds the arguments without any line or note (engine_args announce=False)."""
      if hy4_kind.is_hy4(cfg) or inkling_kind.is_inkling(cfg) or ling32_kind.is_ling32(cfg):
          return None
@@ -1201,7 +1202,7 @@ diff --git a/terminal/serve/server.py b/terminal/serve/server.py
          return None
      try:
          first = engine_args(cfg, exe, announce=False)
-@@ -3893,7 +3893,7 @@ def nodraft_retry_args(cfg: dict, exe: str | None, extra: list[str] | None = Non
+@@ -3893,7 +3893,7 @@
      was not Auto (the person named a drafter: that start fails with the engine's reason), when the first start has no drafter anyway, or when nothing differs."""
      if hy4_kind.is_hy4(cfg) or inkling_kind.is_inkling(cfg) or ling32_kind.is_ling32(cfg):
          return None
@@ -1211,6 +1212,7 @@ diff --git a/terminal/serve/server.py b/terminal/serve/server.py
      try:
          first = engine_args(cfg, exe, announce=False)
 diff --git a/terminal/strata_control/test_drafting_q4_lite.py b/terminal/strata_control/test_drafting_q4_lite.py
+new file mode 100644
 --- /dev/null
 +++ b/terminal/strata_control/test_drafting_q4_lite.py
 @@ -0,0 +1,64 @@
@@ -1289,7 +1291,7 @@ diff --git a/terminal/tools/dflash2_pack.py b/terminal/tools/dflash2_pack.py
  import struct
  import sys
  
-@@ -152,12 +153,16 @@ def vec(name, new=None):
+@@ -152,12 +153,16 @@
          a = raw_bf16(f, "candidate_selector." + n)
          add("candidate_selector." + n, "bf16", a.shape, a.tobytes())
  

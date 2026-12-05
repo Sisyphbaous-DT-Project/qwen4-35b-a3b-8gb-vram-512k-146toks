@@ -1,0 +1,2 @@
+[1/2] Building CXX object CMakeFiles/prefill_fused_iq_test.dir/tests/cuda/prefill_fused_iq_test.cpp.o
+[2/2] Linking CXX executable prefill_fused_iq_test

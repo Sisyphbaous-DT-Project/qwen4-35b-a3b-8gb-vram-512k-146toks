@@ -1,0 +1,48 @@
+[
+  {
+    "name": "spec6-conf55-a",
+    "exe": "@STRATA_ROOT@/build-q4lite/strata",
+    "flags": ["--prompt-cache-tail"],
+    "args": {
+      "--draft-model": "@MODEL_ROOT@/dflash2-selector-q4.pack", "--draft-conf": "0.55",
+      "--kv-resident": "20480", "--expert-cache": "1750", "--prefill": "2048"
+    }
+  },
+  {
+    "name": "spec6-conf35",
+    "exe": "@STRATA_ROOT@/build-q4lite/strata",
+    "flags": ["--prompt-cache-tail"],
+    "args": {
+      "--draft-model": "@MODEL_ROOT@/dflash2-selector-q4.pack", "--draft-conf": "0.35",
+      "--kv-resident": "20480", "--expert-cache": "1750", "--prefill": "2048"
+    }
+  },
+  {
+    "name": "spec8-conf55",
+    "exe": "@STRATA_ROOT@/build-q4lite/strata",
+    "flags": ["--prompt-cache-tail"],
+    "args": {
+      "--draft-model": "@MODEL_ROOT@/dflash2-selector-q4.pack", "--draft-conf": "0.55",
+      "--spec": "8", "--kv-resident": "20480", "--expert-cache": "1750", "--prefill": "2048"
+    }
+  },
+  {
+    "name": "spec6-lookup-skip",
+    "exe": "@STRATA_ROOT@/build-q4lite/strata",
+    "flags": ["--prompt-cache-tail"],
+    "env": {"STRATA_DF2_LOOKUP_SKIP": "8"},
+    "args": {
+      "--draft-model": "@MODEL_ROOT@/dflash2-selector-q4.pack", "--draft-conf": "0.55",
+      "--kv-resident": "20480", "--expert-cache": "1750", "--prefill": "2048"
+    }
+  },
+  {
+    "name": "spec6-conf55-b",
+    "exe": "@STRATA_ROOT@/build-q4lite/strata",
+    "flags": ["--prompt-cache-tail"],
+    "args": {
+      "--draft-model": "@MODEL_ROOT@/dflash2-selector-q4.pack", "--draft-conf": "0.55",
+      "--kv-resident": "20480", "--expert-cache": "1750", "--prefill": "2048"
+    }
+  }
+]

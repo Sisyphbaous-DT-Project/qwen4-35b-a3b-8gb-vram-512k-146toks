@@ -3,7 +3,7 @@ set -euo pipefail
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 export STRATA_ROOT MODEL_ROOT
 : "${STRATA_ROOT:?请设置 STRATA_ROOT}" "${MODEL_ROOT:?请设置 MODEL_ROOT}" "${STRATA_API_KEY:?请设置 STRATA_API_KEY}"
-profile=${1:-"$root/profiles/run-dflash2-lookup-512k.json"}
+profile=${1:-"$root/profiles/run-optimized-512k.json"}
 mkdir -p "$MODEL_ROOT/runtime"
 config="$MODEL_ROOT/runtime/$(basename "$profile")"
 address=$(python - "$profile" "$config" <<'PY'

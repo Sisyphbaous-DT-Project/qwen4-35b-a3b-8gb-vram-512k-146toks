@@ -1,0 +1,13 @@
+fp16-layer-major: starting strata
+fp16-layer-major READY 524288 stop hold holdb {'pcie': 13.3, 'expert_slots': 2066, 'free_vram_mib': 698, 'resident_kv_cells': 20480, 'draft_vram_mib': 242}
+fp16-layer-major warmup begin 18 tokens
+{"arm": "fp16-layer-major", "case": "warmup", "prompt": 18, "new": 18, "reused": 0, "out": 48, "finish": "length", "first_s": 0.31274, "wall_s": 1.282, "prefill_ms": 251.7, "decode_ms": 991.5, "prefill_tps": 71.51370679380214, "decode_tps": 48.41149773071104, "accepted": 23, "offered": 44, "expert_file_reads": 0, "chunk": 0, "quality_n": 0, "quality_passed": 0, "token_hash": "2eb8db7793bde124", "pcie": 13.3, "expert_slots": 2066, "free_vram_mib": 698, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+fp16-layer-major 65536 begin 64067 tokens
+fp16-layer-major 65536 PP 57344 64067 45008 1274.1
+{"arm": "fp16-layer-major", "case": "65536", "prompt": 64067, "new": 64067, "reused": 0, "out": 256, "finish": "length", "first_s": 48.08308, "wall_s": 52.89113, "prefill_ms": 48031.6, "decode_ms": 4829.5, "prefill_tps": 1333.851048060027, "decode_tps": 53.00755771819029, "accepted": 114, "offered": 153, "expert_file_reads": 0, "chunk": 2048, "quality_n": 3, "quality_passed": 3, "token_hash": "c12a2a4443c7d31f", "pcie": 13.3, "expert_slots": 2066, "free_vram_mib": 698, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+fused-layer-major: starting strata
+fused-layer-major READY 524288 stop hold holdb {'pcie': 13.3, 'expert_slots': 2066, 'free_vram_mib': 695, 'resident_kv_cells': 20480, 'draft_vram_mib': 242}
+fused-layer-major warmup begin 18 tokens
+{"arm": "fused-layer-major", "case": "warmup", "prompt": 18, "new": 18, "reused": 0, "out": 48, "finish": "length", "first_s": 0.74274, "wall_s": 1.83515, "prefill_ms": 541.3, "decode_ms": 1118.5, "prefill_tps": 33.25327914280436, "decode_tps": 42.914617791685295, "accepted": 24, "offered": 36, "expert_file_reads": 0, "chunk": 0, "quality_n": 0, "quality_passed": 0, "token_hash": "a36a2720d6b82a18", "pcie": 13.3, "expert_slots": 2066, "free_vram_mib": 695, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+fused-layer-major 65536 begin 64067 tokens
+{"arm": "fused-layer-major", "case": "65536", "prompt": 64067, "new": 64067, "reused": 0, "out": 256, "finish": "length", "first_s": 42.21416, "wall_s": 47.75531, "prefill_ms": 42136.7, "decode_ms": 5564.3, "prefill_tps": 1520.4560395095014, "decode_tps": 46.00758406268533, "accepted": 119, "offered": 163, "expert_file_reads": 0, "chunk": 2048, "quality_n": 3, "quality_passed": 3, "token_hash": "8c4c165640a185d7", "pcie": 13.3, "expert_slots": 2066, "free_vram_mib": 695, "resident_kv_cells": 20480, "draft_vram_mib": 242}

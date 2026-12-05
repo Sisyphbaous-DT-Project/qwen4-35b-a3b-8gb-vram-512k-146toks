@@ -1,142 +1,72 @@
-# Qwen4-35B-A3B + Strata：RTX 4070 Laptop 实测配置
+# Qwen4-35B-A3B + Strata：RTX 4070 Laptop 8 GiB
 
-这套配置在 **RTX 4070 Laptop 8 GiB、Ryzen 7 7745HX、32 GiB RAM、NVMe、Windows 11 + WSL2 Arch** 上跑通了 Qwen4-35B-A3B。仓库收录运行配置、CUDA 适配补丁、复现脚本和完整测试数据。
+在 RTX 4070 Laptop 8 GiB、Ryzen 7 7745HX、32 GiB RAM、NVMe 和 Windows 11 + WSL2 Arch 上，**新的 512K 日用档完成 32K 到 512K 的五个请求，综合速度提升 29.5%**。将其中 64K 请求交给融合专家档，**组合速度提升 30.4%**。五个请求总耗时从 20 分 33 秒降到 15 分 52 秒，混合选档为 15 分 46 秒。综合速度按相同工作量下的原档总耗时 ÷ 新档总耗时 − 1 计算。 [实测与复现](results/optimization-512k/README.md)
 
-## 日用配置
+## 推荐配置
 
-**推荐 512K 总上下文、INT8 KV、UD-IQ2_XXS、DFlash2 Q4_0 草稿和 Strata prompt lookup。** 总上下文包含输入和输出。
+- **日常推理和长会话**用 `run-optimized-512k.json`。512K 总窗口包含输入和输出，使用 UD-IQ2_XXS 主权重、INT8 KV、DFlash2 和 prompt lookup。读入采用 FP16 专家路径，并按层聚合多个子块。生成使用 `--spec 6 --draft-conf 0.55`。 [日用档](profiles/run-optimized-512k.json)
+- **大段代码审阅、文档问答和集中读入**推荐 `run-fused-experts-512k.json`。这个配置用 CUDA 融合内核读 Qwen4 实际使用的三组 IQ2/IQ3 专家格式。对照两边同为 2048 token 子块、6144 token 大块和 2066 个专家槽，64K 读入 **1,334 → 1,520 token/s（+14.0%）**，首字 **48.1 → 42.2 秒**，整轮 **52.9 → 47.8 秒**。生成速度为 **53.0 → 46.0 token/s**，三处长文检索都答对。 [融合档](profiles/run-fused-experts-512k.json) · [对照数据](results/optimization-512k/hybrid-fused-fit-fused-layer-major.jsonl)
 
-读入速度按当轮实际读取的 token 计算。生成速度按开始输出后的 token 计算。下表是单请求实测，每档输出 256 token。
+DFlash2 在读入和生成阶段使用同一种取层方式，草稿块使用因果遮罩。两张候选词表从 BF16 转为 Q4_0，草稿显存从 **416 MiB 降到 242 MiB**。每个 QSA 层保留 20,480 个显存 KV 槽，约 5.16 GiB 的长历史 KV 由锁页内存承担。显卡保留热专家，CPU 分担冷专家，Engram 用 `mmap` 按需读取。 [构建记录](results/optimization-512k/build-config.log) · [512K 引擎日志](results/optimization-512k/final-int8-optimized.log)
 
-| 实际输入 | KV | 读入速度 | 生成速度 | 用途 |
-|---:|---|---:|---:|---|
-| 32.7K | INT8 | 1,030 token/s | 62.0 token/s | 常规文档 |
-| 65.1K | INT8 | 1,277 token/s | 54.6 token/s | 中长会话 |
-| 131.1K | INT8 | 1,141 token/s | 58.3 token/s | 长会话 |
-| 262.1K | INT8 | 974 token/s | 48.9 token/s | 256K 文档 |
-| 523.1K | INT8 | 877 token/s | 37.5 token/s | 512K 日用档，续聊 41.3 token/s |
-| 1,047K | Q4_0 | 435 token/s | 10.2 token/s | 1M 实验档，续聊 11.5 token/s |
+## 同输入测速
 
-每档都正确找回了输入中段的验证短语。512K 第一轮在复用 16,384 token 前缀后约 578 秒出首字，追加一轮复用 507,904 token，约 25.7 秒出首字。1M 从头读入约 2,406 秒出首字，追加一轮复用 1,032,192 token，约 52.3 秒出首字。
+表中各行生成 256 token。长档从头读入。正百分比表示优化档更快，速度单位为 token/s。
 
-**1M + Q4_0 KV 是实验档。** 这一轮中段检索通过，生成约 10 token/s。Q4 KV 压缩可能影响长文检索、相似条目辨别和多步推理。主权重仍使用 UD-IQ2_XXS。
+| 档位 | 实际输入 | 读入 原档 → 日用档 | 提升 | 生成 原档 → 日用档 | 提升 |
+|---|---:|---:|---:|---:|---:|
+| 短聊 | 41 | 87.8 → 75.5 | −14.0% | 56.3 → 55.8 | −0.9% |
+| 短代码 | 49 | 86.7 → 52.8 | −39.1% | 67.9 → 69.0 | +1.6% |
+| 代码复制 | 1,425 | 445.4 → 451.5 | +1.4% | 105.0 → 98.8 | −5.9% |
+| 32K | 31,716 | 1,060.1 → 1,304.2 | **+23.0%** | 49.3 → 49.7 | +0.8% |
+| 64K | 64,067 | 1,128.5 → 1,306.4 | **+15.8%** | 44.4 → 52.3 | **+17.9%** |
+| 128K | 130,219 | 986.9 → 1,325.9 | **+34.4%** | 49.5 → 48.8 | −1.4% |
+| 256K | 261,004 | 907.1 → 1,193.4 | **+31.6%** | 40.6 → 53.3 | **+31.4%** |
+| 512K | 522,900 | 751.3 → 977.8 | **+30.2%** | 34.2 → 40.0 | **+17.2%** |
 
-## 加速方式实测
+**512K 首字 11 分 37 秒 → 8 分 55 秒，生成 34.2 → 40.0 token/s。** 续聊首字 27.2 → 21.1 秒，生成 33.9 → 45.4 token/s。原档和优化档的长文检索每档均为 3/3。固定文档前缀的 64K 实验复用 63,939 token，重读 141 token，2.02 秒出首字。 [同输入原始数据](results/optimization-512k/) · [原版数据与 1M Q4 KV 实测](results/README.md)
 
-下表是在同一台机器、Strata 0.1.73、单请求、同一天各跑一轮的结果。工具会话包含 6 个连续轮次；lookup 在反复出现的工具代码上下文里容易复用相同 token。
+## 构建与准备权重
 
-| 模式 | 短聊生成中位数 | 工具会话生成中位数 | 全新 32K 文档读取 |
-|---|---:|---:|---:|
-| MTP | 独立 128 token 问题：4.0 token/s | — | 草稿侧车占 1.91 GiB 显存 |
-| 无草稿、无 lookup | 46.0 token/s | 57.0 token/s | 1,826 token/s |
-| DFlash2 单开 | 48.3 token/s | 61.0 token/s | 2,058 token/s |
-| **DFlash2 + lookup（日用）** | **60.1 token/s** | **70.4 token/s** | **1,846 token/s** |
-
-DFlash2 + lookup 在这次工具会话中从 61.0 提到 70.4 token/s。单独的海陆风问答中，DFlash2 单开输出 128 token，测得 79.2 token/s。组合档输出 119 token，测得 55.1 token/s。
-
-## 512K、1M 与 `kv-grow`
-
-512K 和 1M 的成功结果均采用 KV streaming，将一部分 KV 常驻显存，其余放在系统内存。另一次 `--kv-grow` 实验在 1M 上限下启动时映射了约 0.12 GiB KV。完整分配日志和 512K 请求结果收录在 [results](results/)。
-
-## 本机 KV/会话缓存
-
-512K INT8 日用档在每个 QSA 层保留 32,768 个显存 KV 槽，其余 KV 由锁页内存承担。Strata 按可用内存分配旧会话缓存，最多保留 4 份。256K 日用档的一次运行分配了 2.5 GiB 旧会话缓存，48.4K 输入复用了 44.8K token。
-
-## 准备模型
-
-构建下文的 Strata 后，在 Python 3.11 及以上的虚拟环境安装 Strata 运行依赖、Hugging Face CLI 和 GGUF 工具。模型清单记录下载来源、大小与 SHA-256。 [model-artifacts.json](model-artifacts.json)
+使用 Strata engine 0.1.73、CUDA 13.2、CMake、Ninja 和 GCC。RTX 4070 Laptop 使用 `sm_89`。在配置仓库根目录执行以下命令。
 
 ```bash
-export STRATA_ROOT="$HOME/Strata" MODEL_ROOT="$HOME/qwen4-models"
+export CONFIG_REPO="$PWD"
+export STRATA_ROOT="$HOME/Strata-Qwen4"
+export MODEL_ROOT="$HOME/qwen4-models"
+export CUDA_ROOT="${CUDA_ROOT:-/usr/local/cuda-13.2}"
+
+git clone --no-checkout https://github.com/saatvik-viniak/Strata.git "$STRATA_ROOT"
+git -C "$STRATA_ROOT" checkout --detach 18d4670a1a0bd08a683dfff98c446feaa86dc739
+for patch in strata-qwen4-dflash2-pr-7797 qwen4-iq2-down-support qwen4-dflash2-config qwen4-512k-optimization; do
+  git -C "$STRATA_ROOT" apply "$CONFIG_REPO/patches/$patch.patch"
+done
+
+python -m venv .venv
+source .venv/bin/activate
 python -m pip install -r "$STRATA_ROOT/terminal/requirements.txt" huggingface_hub gguf
+bash scripts/build-strata.sh
 bash scripts/download-models.sh
 bash scripts/prepare-models.sh
 ```
 
-准备目录包含：
-
-```text
-$MODEL_ROOT/
-├── trunk40.gguf
-├── engram-iq4-nl.gguf
-├── expert-profile.bin
-├── pack-trunk40/
-│   └── tokenizer/
-└── dflash2-q4.pack
-```
-
-`prepare-models.sh` 调用 Strata 的 Qwen4 splitter、IQ packer、expert profile 生成器和 DFlash2 Q4_0 packer。权重文件在本地生成、校验并保存。
-
-## Strata 源码与 CUDA 构建
-
-使用 Strata engine 0.1.73、CUDA 13.2 和 sm_89 构建。源代码和适配补丁固定到以下提交。
-
-- Qwen4 架构基线：[`18d4670a1a0bd08a683dfff98c446feaa86dc739`](https://github.com/saatvik-viniak/Strata/commit/18d4670a1a0bd08a683dfff98c446feaa86dc739)
-- Qwen4 DFlash2 CUDA 核：[`e57ee194eebfdb82f2ef917ad446f3562b96de7b`](https://github.com/li-yifei/Strata/commit/e57ee194eebfdb82f2ef917ad446f3562b96de7b)
-
-```bash
-export CONFIG_REPO="$PWD"
-git clone https://github.com/saatvik-viniak/Strata.git "$HOME/Strata"
-cd "$HOME/Strata"
-git checkout --detach 18d4670a1a0bd08a683dfff98c446feaa86dc739
-patch -p1 < "$CONFIG_REPO/patches/strata-qwen4-dflash2-pr-7797.patch"
-patch -p1 < "$CONFIG_REPO/patches/qwen4-iq2-down-support.patch"
-patch -p1 < "$CONFIG_REPO/patches/qwen4-dflash2-config.patch"
-```
-
-在 Arch WSL 中安装 CMake、Ninja、GCC 和 CUDA 13.2 toolkit。以下是本次 GCC 16 构建命令：
-
-```bash
-export CUDA_ROOT="${CUDA_ROOT:-/usr/local/cuda-13.2}"
-cmake -S engine -B build-q4lite -G Ninja \
-  -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_CUDA_COMPILER="$CUDA_ROOT/bin/nvcc" \
-  -DCUDAToolkit_ROOT="$CUDA_ROOT" \
-  -DCMAKE_CUDA_HOST_COMPILER=/usr/bin/g++ \
-  -DCMAKE_CUDA_STANDARD=20 \
-  '-DCMAKE_CUDA_FLAGS=--allow-unsupported-compiler -std=c++20 -D_GLIBCXX_CLANG -D_GLIBCXX_DO_NOT_USE_BUILTIN_TRAITS' \
-  -DCMAKE_CUDA_ARCHITECTURES=89 \
-  -DSTRATA_ENABLE_CUDA=ON \
-  -DSTRATA_NATIVE_EXPERTS=ON \
-  -DSTRATA_BUILD_TESTS=ON \
-  -DSTRATA_EXPERIMENTAL_SM60=ON \
-  -DSTRATA_GEOMETRY=q4_lite \
-  -DSTRATA_BUILD_INKLING=OFF \
-  -DSTRATA_BUILD_INKLING2=OFF \
-  -DSTRATA_BUILD_LING32=OFF \
-  -DSTRATA_BUILD_HY4_FLASH=OFF \
-  -DSTRATA_BUILD_HY4=OFF
-cmake --build build-q4lite --target strata native_expert_parity --parallel 8
-LD_LIBRARY_PATH="$CUDA_ROOT/targets/x86_64-linux/lib:$CUDA_ROOT/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
-  ctest --test-dir build-q4lite -R native_expert_parity_qwen4_iq2_down --output-on-failure
-cd "$CONFIG_REPO"
-```
+两个运行档共用主模型和 Engram 文件。准备脚本生成 `trunk40.gguf`、`pack-trunk40/`、`engram-iq4-nl.gguf`、专家索引、原 DFlash2 草稿包以及优化包 `dflash2-selector-q4.pack`。用 `--mtp` 运行下载和准备脚本，可以生成普通 MTP 与 327 MiB 轻量 MTP 测试所需的权重。 [权重来源、大小与 SHA-256](model-artifacts.json) · [代码来源与许可](NOTICE.md)
 
 ## 启动本机 API
 
-`serve.sh` 使用 `STRATA_ROOT` 和 `MODEL_ROOT` 渲染启动配置。默认启动 512K 日用档。
-
 ```bash
 export STRATA_API_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(36))')"
-bash scripts/serve.sh
+bash scripts/serve.sh                                        # 日用档
+# 融合专家档使用这条命令启动
+bash scripts/serve.sh profiles/run-fused-experts-512k.json
 ```
 
-API 监听 `127.0.0.1:18080`，兼容 OpenAI Chat Completions。NewAPI 接入使用独立的模型服务密钥与回环 SSH 隧道。 [渠道模板](integration/newapi-test-channel.json) · [注册表条目](integration/test-registry-model.json)
+服务监听 `127.0.0.1:18080`，兼容 OpenAI Chat Completions。接入 NewAPI 时，配置独立服务密钥和回环 SSH 转发。
 
 ```bash
 ssh -N -R 127.0.0.1:3147:127.0.0.1:18080 <server-alias>
 ```
 
-在 NewAPI 渠道中填入相同的 `STRATA_API_KEY`，Base URL 设为 `http://127.0.0.1:3147`。
+在 NewAPI 渠道填入相同的 `STRATA_API_KEY`，Base URL 为 `http://127.0.0.1:3147`。 [渠道模板](integration/newapi-test-channel.json) · [注册表条目](integration/test-registry-model.json)
 
-## 完整测试数据
-
-`results/` 收录三组 benchmark 的原始 JSON、逐档长上下文结果、MTP 记录和脱敏引擎日志。长文测试用固定随机种子生成合成文本，在中段插入验证短语。 [测试方法与数据](results/README.md)
-
-## 仓库内容
-
-- `profiles/`：256K、512K 日用、纯 DFlash2、无草稿、MTP、1M Q4 KV 与 1M Q4 `kv-grow` 配置。
-- `patches/`：Qwen4 DFlash2 核、IQ2 down GPU 支持、Qwen4 显式草稿配置路由。
-- `scripts/`：权重下载、模型准备、profile 渲染、服务启动及长上下文检索。
-- `results/`：所有有效测速与上下文测试数据。
-- `model-artifacts.json`：上游权重仓库、文件大小、SHA-256 与本地生成 DFlash2 pack 的指纹。
+源码补丁、实验配置、性能日志、GPU 遥测和生成对照均可直接查看。 [补丁](patches/) · [复现脚本](scripts/) · [实验配置](bench/) · [测试索引](results/README.md)

@@ -1,0 +1,39 @@
+[
+  {
+    "name": "fast-fp16",
+    "exe": "@STRATA_ROOT@/build-q4lite/strata",
+    "flags": ["--prompt-cache-tail"],
+    "args": {
+      "--draft-model": "@MODEL_ROOT@/dflash2-selector-q4.pack",
+      "--draft-conf": "0.55",
+      "--kv-resident": "20480",
+      "--prefill": "auto:8192"
+    }
+  },
+  {
+    "name": "fast-fused",
+    "exe": "@STRATA_ROOT@/build-q4lite/strata",
+    "flags": ["--prompt-cache-tail"],
+    "env": {"STRATA_QWEN4_IQ_PREFILL": "1", "STRATA_PF_FUSED": "1", "STRATA_PREFILL_LEND_PCT": "90"},
+    "args": {
+      "--draft-model": "@MODEL_ROOT@/dflash2-selector-q4.pack",
+      "--draft-conf": "0.55",
+      "--kv-resident": "20480",
+      "--prefill": "auto:8192"
+    }
+  },
+  {
+    "name": "mtp-q2",
+    "exe": "@STRATA_ROOT@/build-q4lite/strata",
+    "omit": ["--draft", "--draft-tap", "--draft-fallback", "--draft-model", "--draft-conf"],
+    "flags": ["--prompt-cache-tail"],
+    "args": {
+      "--mtp": "@MODEL_ROOT@/mtp-q2-rt",
+      "--mtp-q4": "proj",
+      "--spec": "3",
+      "--spec-min-p": "0.5",
+      "--kv-resident": "20480",
+      "--prefill": "auto:8192"
+    }
+  }
+]

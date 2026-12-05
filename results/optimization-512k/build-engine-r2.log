@@ -1,0 +1,36 @@
+[1/14] Building CXX object CMakeFiles/dflash2_attention_mode_test.dir/tests/core/dflash2_attention_mode_test.cpp.o
+[2/14] Linking CXX executable dflash2_attention_mode_test
+[3/14] Linking CXX static library libstrata_kernels.a
+[4/14] Building CXX object CMakeFiles/tap_plan_test.dir/tests/core/tap_plan_test.cpp.o
+[5/14] Linking CXX executable tap_plan_test
+[6/14] Building CXX object CMakeFiles/strata_engine.dir/src/core/dflash2.cpp.o
+[7/14] Linking CXX static library libstrata_engine.a
+[8/14] Linking CXX executable dflash2_ring_test
+[9/14] Building CUDA object CMakeFiles/strata_pf_own.dir/src/prefill/moe_fused_iq.cu.o
+$STRATA_ROOT/engine/src/prefill/moe_fused_iq.cu(3653): warning #550-D: variable "strata::prefill::fused::g_dm16_want" was set but never used
+  static thread_local bool g_dm16_want = false, g_dm16_used = false;
+                           ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+$STRATA_ROOT/engine/src/prefill/moe_fused_iq.cu(3097): warning #177-D: function "strata::prefill::fused::<unnamed>::f16_gu" was declared but never referenced
+  bool f16_gu(int t) {
+       ^
+
+$STRATA_ROOT/engine/src/prefill/moe_fused_iq.cu(3100): warning #177-D: function "strata::prefill::fused::<unnamed>::f16_d" was declared but never referenced
+  bool f16_d(int t) { return t == T_Q2_0 || t == T_IQ4_NL || t == T_Q8_0 || t == T_Q5_0; }
+       ^
+
+$STRATA_ROOT/engine/src/prefill/moe_fused_iq.cu(3141): warning #177-D: function "strata::prefill::fused::<unnamed>::q8d_f16_default" was declared but never referenced
+  bool q8d_f16_default(const DevInfo& d) {
+       ^
+
+$STRATA_ROOT/engine/src/prefill/moe_fused_iq.cu(3164): warning #177-D: function "strata::prefill::fused::<unnamed>::q50_on" was declared but never referenced
+  bool q50_on(const DevInfo& d) {
+       ^
+
+[10/14] Building CUDA object CMakeFiles/strata_pf_own.dir/src/prefill/moe_fused_iq_q36.cu.o
+[11/14] Linking CXX static library libstrata_pf_own.a
+[12/14] Linking CXX static library libstrata_prefill.a
+[13/14] Linking CXX static library libstrata_qwen35.a
+[14/14] Linking CXX executable strata

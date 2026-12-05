@@ -1,5 +1,7 @@
 # RTX 4070 Laptop 实测数据
 
+[新版 512K 配置与完整 A/B](optimization-512k/README.md)包含综合速度、融合专家内核、交错复测、草稿窗口、资源分配及框架对照。以下为第一版配置的历史实测。
+
 三个 256K 对照档使用 Qwen4-35B-A3B UD-IQ2_XXS、INT8 KV、单请求、关闭思考和温度 0。每档跑一轮短聊、4K/16K/32K 新文本和六轮工具对话。逐请求数据和引擎输出收录在下列目录。
 
 - [无草稿](bench-no-drafter/)、[DFlash2](bench-dflash2/)、[DFlash2 + lookup](bench-dflash2-lookup/)

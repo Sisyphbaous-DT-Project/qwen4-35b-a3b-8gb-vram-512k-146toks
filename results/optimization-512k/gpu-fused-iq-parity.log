@@ -1,0 +1,14 @@
+no MMQ in this build: the fused path against the references alone
+Qwen4 IQ2_XXS / IQ2_XS - reference part: 256 tokens, 64 experts, rows per expert: max 225, experts without rows 4
+  fused vs the int8-rounded model (same activation / H rounding, double sums): rel RMS 5.016e-05  worst 1.241e-03
+  fused vs FP32 reference: rel RMS 1.483e-02  worst row max rel 3.083e-02
+  int8-rounded model vs FP32 reference: rel RMS 1.483e-02  worst row max rel 3.083e-02
+Qwen4 IQ2_XS / IQ2_S - reference part: 256 tokens, 64 experts, rows per expert: max 229, experts without rows 4
+  fused vs the int8-rounded model (same activation / H rounding, double sums): rel RMS 1.202e-04  worst 4.639e-03
+  fused vs FP32 reference: rel RMS 1.481e-02  worst row max rel 3.148e-02
+  int8-rounded model vs FP32 reference: rel RMS 1.481e-02  worst row max rel 3.148e-02
+Qwen4 IQ2_S / IQ3_XXS - reference part: 256 tokens, 64 experts, rows per expert: max 230, experts without rows 4
+  fused vs the int8-rounded model (same activation / H rounding, double sums): rel RMS 1.686e-04  worst 3.861e-03
+  fused vs FP32 reference: rel RMS 1.482e-02  worst row max rel 2.982e-02
+  int8-rounded model vs FP32 reference: rel RMS 1.482e-02  worst row max rel 2.982e-02
+prefill fused MoE (native formats) parity passed

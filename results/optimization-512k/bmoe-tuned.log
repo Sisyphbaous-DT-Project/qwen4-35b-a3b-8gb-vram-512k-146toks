@@ -1,0 +1,425 @@
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 8187 MiB):
+  Device 0: NVIDIA GeForce RTX 4070 Laptop GPU, compute capability 8.9, VMM: yes, VRAM: 8187 MiB
+load_backend: loaded CUDA backend from $BMOE_ROOT/libggml-cuda.so
+load_backend: loaded CPU backend from $BMOE_ROOT/libggml-cpu-zen4.so
+load_backend: loaded CUDA backend from $BMOE_ROOT/libggml-cuda.so
+llama_model_loader: loaded meta data with 66 key-value pairs and 882 tensors from $MODEL_ROOT/qwen4-bmoe.gguf (version GGUF V3 (latest))
+llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
+llama_model_loader: - kv   0:                       general.architecture str              = qwen4exp
+llama_model_loader: - kv   1:                               general.type str              = model
+llama_model_loader: - kv   2:                     general.sampling.top_k i32              = 20
+llama_model_loader: - kv   3:                     general.sampling.top_p f32              = 0.950000
+llama_model_loader: - kv   4:                      general.sampling.temp f32              = 1.000000
+llama_model_loader: - kv   5:                               general.name str              = Qwen4-35B-A3B
+llama_model_loader: - kv   6:                         general.size_label str              = 256x23B
+llama_model_loader: - kv   7:                            general.license str              = apache-2.0
+llama_model_loader: - kv   8:                       general.quantized_by str              = Unsloth
+llama_model_loader: - kv   9:                           general.repo_url str              = https://huggingface.co/unsloth
+llama_model_loader: - kv  10:                               general.tags arr[str,1]       = ["unsloth"]
+llama_model_loader: - kv  11:                       qwen4exp.block_count u32              = 40
+llama_model_loader: - kv  12:                    qwen4exp.context_length u32              = 1048576
+llama_model_loader: - kv  13:                  qwen4exp.embedding_length u32              = 2048
+llama_model_loader: - kv  14:              qwen4exp.attention.head_count u32              = 16
+llama_model_loader: - kv  15:           qwen4exp.attention.head_count_kv u32              = 2
+llama_model_loader: - kv  16:           qwen4exp.rope.dimension_sections arr[i32,4]       = [11, 11, 10, 0]
+llama_model_loader: - kv  17:                    qwen4exp.rope.freq_base f32              = 10000000.000000
+llama_model_loader: - kv  18:  qwen4exp.attention.layer_norm_rms_epsilon f32              = 0.000001
+llama_model_loader: - kv  19:                      qwen4exp.expert_count u32              = 256
+llama_model_loader: - kv  20:                 qwen4exp.expert_used_count u32              = 8
+llama_model_loader: - kv  21:              qwen4exp.attention.key_length u32              = 256
+llama_model_loader: - kv  22:            qwen4exp.attention.value_length u32              = 256
+llama_model_loader: - kv  23:        qwen4exp.expert_feed_forward_length u32              = 512
+llama_model_loader: - kv  24: qwen4exp.expert_shared_feed_forward_length u32              = 512
+llama_model_loader: - kv  25:                   qwen4exp.ssm.conv_kernel u32              = 4
+llama_model_loader: - kv  26:                    qwen4exp.ssm.state_size u32              = 128
+llama_model_loader: - kv  27:                   qwen4exp.ssm.group_count u32              = 16
+llama_model_loader: - kv  28:                qwen4exp.ssm.time_step_rank u32              = 32
+llama_model_loader: - kv  29:                    qwen4exp.ssm.inner_size u32              = 4096
+llama_model_loader: - kv  30:        qwen4exp.attention.recurrent_layers arr[bool,40]     = [true, true, true, false, true, true,...
+llama_model_loader: - kv  31:           qwen4exp.full_attention_interval u32              = 4
+llama_model_loader: - kv  32:              qwen4exp.rope.dimension_count u32              = 64
+llama_model_loader: - kv  33:            qwen4exp.hyper_connection.count u32              = 4
+llama_model_loader: - kv  34:         qwen4exp.hyper_connection.low_rank u32              = 256
+llama_model_loader: - kv  35:      qwen4exp.attention.indexer.head_count u32              = 4
+llama_model_loader: - kv  36:      qwen4exp.attention.indexer.key_length u32              = 128
+llama_model_loader: - kv  37:           qwen4exp.attention.indexer.top_k u32              = 2048
+llama_model_loader: - kv  38:         qwen4exp.attention.compress_ratios arr[i32,40]      = [0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, ...
+llama_model_loader: - kv  39:                        qwen4exp.ple.layers arr[i32,1]       = [1]
+llama_model_loader: - kv  40:                    qwen4exp.ple.ngram_size u32              = 3
+llama_model_loader: - kv  41:               qwen4exp.ple.heads_per_ngram u32              = 8
+llama_model_loader: - kv  42:                   qwen4exp.ple.conv_kernel u32              = 4
+llama_model_loader: - kv  43:                  qwen4exp.ple.eos_token_id u32              = 248044
+llama_model_loader: - kv  44:                qwen4exp.ple.image_token_id u32              = 248056
+llama_model_loader: - kv  45:  qwen4exp.embedding_length_per_layer_input u32              = 128
+llama_model_loader: - kv  46:             qwen4exp.ple.layer_multipliers arr[u64,3]       = [23703573157769, 20109073645365, 8052...
+llama_model_loader: - kv  47:                  qwen4exp.ple.head_offsets arr[u64,16]      = [0, 10000019, 20000098, 30000201, 400...
+llama_model_loader: - kv  48:              qwen4exp.ple.head_vocab_sizes arr[u64,16]      = [10000019, 10000079, 10000103, 100001...
+llama_model_loader: - kv  49:                       tokenizer.ggml.model str              = gpt2
+llama_model_loader: - kv  50:                         tokenizer.ggml.pre str              = qwen4
+llama_model_loader: - kv  51:                      tokenizer.ggml.tokens arr[str,248320]  = ["!", "\"", "#", "$", "%", "&", "'", ...
+llama_model_loader: - kv  52:                  tokenizer.ggml.token_type arr[i32,248320]  = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, ...
+llama_model_loader: - kv  53:                      tokenizer.ggml.merges arr[str,247587]  = ["Ġ Ġ", "ĠĠ ĠĠ", "i n", "Ġ t",...
+llama_model_loader: - kv  54:                tokenizer.ggml.eos_token_id u32              = 248046
+llama_model_loader: - kv  55:            tokenizer.ggml.padding_token_id u32              = 248044
+llama_model_loader: - kv  56:               tokenizer.ggml.add_bos_token bool             = false
+llama_model_loader: - kv  57:               tokenizer.ggml.add_eos_token bool             = false
+llama_model_loader: - kv  58:                    tokenizer.chat_template str              = {#- Qwen4 Jinja chat template for com...
+llama_model_loader: - kv  59:                tokenizer.ggml.clean_spaces bool             = false
+llama_model_loader: - kv  60:               general.quantization_version u32              = 2
+llama_model_loader: - kv  61:                          general.file_type u32              = 19
+llama_model_loader: - kv  62:                      quantize.imatrix.file str              = Qwen4-35B-A3B-GGUF/imatrix_unsloth.gguf
+llama_model_loader: - kv  63:                   quantize.imatrix.dataset str              = unsloth_calibration_Qwen4-35B-A3B.txt
+llama_model_loader: - kv  64:             quantize.imatrix.entries_count u32              = 632
+llama_model_loader: - kv  65:              quantize.imatrix.chunks_count u32              = 93
+llama_model_loader: - type  f32:  324 tensors
+llama_model_loader: - type  f16:    1 tensors
+llama_model_loader: - type q8_0:  232 tensors
+llama_model_loader: - type q4_K:  110 tensors
+llama_model_loader: - type q5_K:    1 tensors
+llama_model_loader: - type q6_K:   70 tensors
+llama_model_loader: - type iq2_xxs:   48 tensors
+llama_model_loader: - type iq2_xs:   40 tensors
+llama_model_loader: - type iq3_xxs:    8 tensors
+llama_model_loader: - type iq4_nl:    2 tensors
+llama_model_loader: - type iq2_s:   24 tensors
+llama_model_loader: - type bf16:   22 tensors
+print_info: file format = GGUF V3 (latest)
+print_info: file type   = IQ2_XXS - 2.0625 bpw
+print_info: file size   = 21.33 GiB (3.30 BPW)
+llama_prepare_model_devices: using device CUDA0 (NVIDIA GeForce RTX 4070 Laptop GPU) (CUDA0) - 7054 MiB free
+load: 0 unused tokens
+load: printing all EOG tokens:
+load:   - 248044 ('<|endoftext|>')
+load:   - 248046 ('<|im_end|>')
+load:   - 248063 ('<|fim_pad|>')
+load:   - 248064 ('<|repo_name|>')
+load:   - 248065 ('<|file_sep|>')
+load: special tokens cache size = 33
+load: token to piece cache size = 1.7581 MB
+print_info: arch                  = qwen4exp
+print_info: vocab_only            = 0
+print_info: no_alloc              = 0
+print_info: n_ctx_train           = 1048576
+print_info: n_embd_inp            = 2048
+print_info: n_embd                = 2048
+print_info: n_embd_out            = 8192
+print_info: n_layer               = 40
+print_info: n_layer_all           = 40
+print_info: n_head                = 16
+print_info: n_head_kv             = 2
+print_info: n_rot                 = 64
+print_info: n_swa                 = 0
+print_info: is_swa_any            = 0
+print_info: non_causal_type       = 0
+print_info: n_embd_head_k         = 256
+print_info: n_embd_head_v         = 256
+print_info: n_gqa                 = 8
+print_info: n_embd_k_gqa          = 512
+print_info: n_embd_v_gqa          = 512
+print_info: f_norm_eps            = 0.0e+00
+print_info: f_norm_rms_eps        = 1.0e-06
+print_info: f_clamp_kqv           = 0.0e+00
+print_info: f_max_alibi_bias      = 0.0e+00
+print_info: f_logit_scale         = 0.0e+00
+print_info: f_attn_scale          = 0.0e+00
+print_info: f_attn_value_scale    = 0.0000
+print_info: n_ff                  = 0
+print_info: n_expert              = 256
+print_info: n_expert_used         = 8
+print_info: n_expert_groups       = 0
+print_info: n_group_used          = 0
+print_info: causal attn           = 1
+print_info: pooling type          = -1
+print_info: rope type             = 40
+print_info: rope scaling          = linear
+print_info: freq_base_train       = 10000000.0
+print_info: freq_scale_train      = 1
+print_info: n_ctx_orig_yarn       = 1048576
+print_info: rope_yarn_log_mul     = 0.0000
+print_info: rope_finetuned        = unknown
+print_info: mrope sections        = [11, 11, 10, 0]
+print_info: model type            = 35B.A3B
+print_info: model params          = 55.52 B
+print_info: general.name          = Qwen4-35B-A3B
+print_info: vocab type            = BPE
+print_info: n_vocab               = 248320
+print_info: n_merges              = 247587
+print_info: BOS token             = 11 ','
+print_info: EOS token             = 248046 '<|im_end|>'
+print_info: EOT token             = 248046 '<|im_end|>'
+print_info: PAD token             = 248044 '<|endoftext|>'
+print_info: LF token              = 198 'Ċ'
+print_info: FIM PRE token         = 248060 '<|fim_prefix|>'
+print_info: FIM SUF token         = 248062 '<|fim_suffix|>'
+print_info: FIM MID token         = 248061 '<|fim_middle|>'
+print_info: FIM PAD token         = 248063 '<|fim_pad|>'
+print_info: FIM REP token         = 248064 '<|repo_name|>'
+print_info: FIM SEP token         = 248065 '<|file_sep|>'
+print_info: EOG token             = 248044 '<|endoftext|>'
+print_info: EOG token             = 248046 '<|im_end|>'
+print_info: EOG token             = 248063 '<|fim_pad|>'
+print_info: EOG token             = 248064 '<|repo_name|>'
+print_info: EOG token             = 248065 '<|file_sep|>'
+print_info: max token length      = 256
+load_tensors: loading model tensors, this can take a while... (load_mode = mmap)
+add: tensor per_layer_token_embd.weight (size = 10986 MiB) lazy read enabled
+llama_model_loader: tensor overrides to CPU are used with mmap enabled - consider using --load-mode none for better performance
+load_tensors: enabling prefetch for 'per_layer_token_embd.weight'
+load_tensors: offloading output layer to GPU
+load_tensors: offloading 39 repeating layers to GPU
+load_tensors: offloaded 41/41 layers to GPU
+load_tensors:   CPU_Mapped model buffer size =  8880.00 MiB
+load_tensors:   CPU_Mapped model buffer size =   272.81 MiB
+load_tensors:        CUDA0 model buffer size =  1698.81 MiB
+load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB
+bmoe: model load: weights 0% copied (0.7 s, 0.7 s since the last line)
+bmoe: model load: weights 40% copied (1.7 s, 1.1 s since the last line)
+bmoe: model load: weights 100% copied (4.3 s, 2.5 s since the last line)
+bmoe: memory: phase=model-loaded process_footprint_mib=-1.000 process_headroom_mib=-1.000 rss_mib=1336.422 compressed_or_swap_mib=0.000 system_available_mib=22964.984
+llama_init_from_model: enabling flash_attn since it is required for quantized V cache
+llama_context: constructing llama_context
+llama_context: n_seq_max             = 1
+llama_context: n_ctx                 = 4096
+llama_context: n_ctx_seq             = 4096
+llama_context: n_batch               = 4096
+llama_context: n_ubatch              = 512
+llama_context: causal_attn           = 1
+llama_context: flash_attn            = enabled
+llama_context: kv_unified            = false
+llama_context: freq_base             = 10000000.0
+llama_context: freq_scale            = 1
+llama_context: n_rs_seq              = 0
+llama_context: rs_replay             = false
+llama_context: n_outputs_max         = 128
+llama_context: n_outputs_max_per_seq = 1
+llama_context: n_ctx_seq (4096) < n_ctx_train (1048576) -- the full capacity of the model will not be utilized
+llama_context:  CUDA_Host  output buffer size =     0.95 MiB
+llama_kv_cache:      CUDA0 KV buffer size =    42.50 MiB
+llama_kv_cache: size =   42.50 MiB (  4096 cells,  10 layers,  1/1 seqs), K (q8_0):   21.25 MiB, V (q8_0):   21.25 MiB
+llama_kv_cache: n_rot_k = 256, n_embd_head_k_all = 256
+llama_kv_cache: n_rot_v = 64, n_embd_head_k_all = 256
+init_rotation:      CUDA0 rotation buffer size =     2.66 MiB
+llama_memory_recurrent:      CUDA0 RS buffer size =    63.09 MiB
+llama_memory_recurrent: size =   63.09 MiB (     1 cells,  40 layers,  1 seqs  0 rs_seq), R (f32):    2.81 MiB, S (f32):   60.00 MiB, P (f32):    0.28 MiB
+operator(): creating indexer KV cache, size = 4096 cells
+llama_kv_cache:      CUDA0 KV buffer size =    10.63 MiB
+llama_kv_cache: size =   10.62 MiB (  4096 cells,  10 layers,  1/1 seqs), K (q8_0):   10.62 MiB, V (q8_0):    0.00 MiB
+llama_kv_cache: n_rot_k = 256, n_embd_head_k_all = 256
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 0
+init_rotation:      CUDA0 rotation buffer size =     2.50 MiB
+sched_reserve: reserving ...
+resolve_fused_ops: resolving fused DeepSeek V4 HC support:
+resolve_fused_ops: fused DeepSeek V4 HC pre enabled
+resolve_fused_ops: fused DeepSeek V4 HC comb enabled
+resolve_fused_ops: fused DeepSeek V4 HC post enabled
+resolve_fused_ops: resolving fused top-k mask support:
+resolve_fused_ops: fused top-k mask enabled
+sched_reserve:      CUDA0 compute buffer size =   172.66 MiB
+sched_reserve:  CUDA_Host compute buffer size =    21.19 MiB
+sched_reserve: graph (pp bs=512, tg bs=1): nodes = 5510 / 5510, splits = 122 / 82, input objects = 6 / 6, input tensors = 18 / 18
+sched_reserve: reserve took 93.81 ms, sched copies = 1
+bmoe: device memory: CUDA0 kept 0 MiB after the first context was freed
+llama_init_from_model: enabling flash_attn since it is required for quantized V cache
+llama_context: constructing llama_context
+llama_context: n_seq_max             = 1
+llama_context: n_ctx                 = 4096
+llama_context: n_ctx_seq             = 4096
+llama_context: n_batch               = 4096
+llama_context: n_ubatch              = 512
+llama_context: causal_attn           = 1
+llama_context: flash_attn            = enabled
+llama_context: kv_unified            = false
+llama_context: freq_base             = 10000000.0
+llama_context: freq_scale            = 1
+llama_context: n_rs_seq              = 0
+llama_context: rs_replay             = false
+llama_context: n_outputs_max         = 128
+llama_context: n_outputs_max_per_seq = 1
+llama_context: n_ctx_seq (4096) < n_ctx_train (1048576) -- the full capacity of the model will not be utilized
+llama_context:  CUDA_Host  output buffer size =     0.95 MiB
+llama_kv_cache:      CUDA0 KV buffer size =    42.50 MiB
+llama_kv_cache: size =   42.50 MiB (  4096 cells,  10 layers,  1/1 seqs), K (q8_0):   21.25 MiB, V (q8_0):   21.25 MiB
+llama_kv_cache: n_rot_k = 256, n_embd_head_k_all = 256
+llama_kv_cache: n_rot_v = 64, n_embd_head_k_all = 256
+init_rotation:      CUDA0 rotation buffer size =     2.66 MiB
+llama_memory_recurrent:      CUDA0 RS buffer size =    63.09 MiB
+llama_memory_recurrent: size =   63.09 MiB (     1 cells,  40 layers,  1 seqs  0 rs_seq), R (f32):    2.81 MiB, S (f32):   60.00 MiB, P (f32):    0.28 MiB
+operator(): creating indexer KV cache, size = 4096 cells
+llama_kv_cache:      CUDA0 KV buffer size =    10.63 MiB
+llama_kv_cache: size =   10.62 MiB (  4096 cells,  10 layers,  1/1 seqs), K (q8_0):   10.62 MiB, V (q8_0):    0.00 MiB
+llama_kv_cache: n_rot_k = 256, n_embd_head_k_all = 256
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 0
+init_rotation:      CUDA0 rotation buffer size =     2.50 MiB
+impl:      CUDA0 MoE cache size =  2798.29 MiB for 8880.00 MiB of host experts, 25% of the misses on the CPU
+impl: 24 layers, iq2_xs:  1928 slots (31.4%, 10.0 tokens worth)
+impl:  8 layers, iq2_s:   636 slots (31.1%, 9.9 tokens worth)
+impl:  8 layers, iq3_xxs:   636 slots (31.1%, 9.9 tokens worth)
+sched_reserve: reserving ...
+resolve_fused_ops: resolving fused DeepSeek V4 HC support:
+resolve_fused_ops: fused DeepSeek V4 HC pre enabled
+resolve_fused_ops: fused DeepSeek V4 HC comb enabled
+resolve_fused_ops: fused DeepSeek V4 HC post enabled
+resolve_fused_ops: resolving fused top-k mask support:
+resolve_fused_ops: fused top-k mask enabled
+sched_reserve:      CUDA0 compute buffer size =   172.66 MiB
+sched_reserve:  CUDA_Host compute buffer size =    21.19 MiB
+sched_reserve: graph (pp bs=512, tg bs=1): nodes = 5510 / 6030, splits = 122 / 122, input objects = 6 / 6, input tensors = 18 / 18
+sched_reserve: reserve took 63.02 ms, sched copies = 1
+bmoe: memory: phase=session-ready process_footprint_mib=-1.000 process_headroom_mib=-1.000 rss_mib=1379.254 compressed_or_swap_mib=0.000 system_available_mib=22927.445
+sched_graph_realloc: graph reallocation: nodes = 6585 (changed = 0), splits = 122, n_same = 1, n_diff = 0
+bmoe: context checkpoints: 63.1 MiB each, up to 8 kept
+BMOE_PROGRESS {"step":1,"steps":128,"wall_ms":432.7,"io_ms":0.0,"compute_ms":432.7,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":574,"cpu_ms":544.3,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"1"}
+BMOE_PROGRESS {"step":2,"steps":128,"wall_ms":462.0,"io_ms":0.0,"compute_ms":462.0,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":717,"cpu_ms":541.5,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"7"}
+BMOE_PROGRESS {"step":3,"steps":128,"wall_ms":266.0,"io_ms":0.0,"compute_ms":266.0,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":693,"cpu_ms":364.6,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" ×"}
+BMOE_PROGRESS {"step":4,"steps":128,"wall_ms":211.5,"io_ms":0.0,"compute_ms":211.5,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":433,"cpu_ms":353.9,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" "}
+BMOE_PROGRESS {"step":5,"steps":128,"wall_ms":204.0,"io_ms":0.0,"compute_ms":204.0,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":616,"cpu_ms":347.5,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"2"}
+BMOE_PROGRESS {"step":6,"steps":128,"wall_ms":191.6,"io_ms":0.0,"compute_ms":191.6,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":549,"cpu_ms":297.4,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"3"}
+BMOE_PROGRESS {"step":7,"steps":128,"wall_ms":229.3,"io_ms":0.0,"compute_ms":229.3,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":493,"cpu_ms":317.8,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" ="}
+BMOE_PROGRESS {"step":8,"steps":128,"wall_ms":219.5,"io_ms":0.0,"compute_ms":219.5,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":461,"cpu_ms":300.8,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" **"}
+BMOE_PROGRESS {"step":9,"steps":128,"wall_ms":254.0,"io_ms":0.0,"compute_ms":254.0,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":569,"cpu_ms":350.1,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"3"}
+BMOE_PROGRESS {"step":10,"steps":128,"wall_ms":252.5,"io_ms":0.0,"compute_ms":252.5,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":683,"cpu_ms":411.4,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"9"}
+BMOE_PROGRESS {"step":11,"steps":128,"wall_ms":253.5,"io_ms":0.0,"compute_ms":253.5,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":542,"cpu_ms":367.7,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"1"}
+BMOE_PROGRESS {"step":12,"steps":128,"wall_ms":152.5,"io_ms":0.0,"compute_ms":152.5,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":520,"cpu_ms":224.2,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"**"}
+BMOE_PROGRESS {"step":13,"steps":128,"wall_ms":105.3,"io_ms":0.0,"compute_ms":105.3,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":236,"cpu_ms":118.5,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"\n\n"}
+BMOE_PROGRESS {"step":14,"steps":128,"wall_ms":114.8,"io_ms":0.0,"compute_ms":114.8,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":355,"cpu_ms":143.5,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"**"}
+BMOE_PROGRESS {"step":15,"steps":128,"wall_ms":151.5,"io_ms":0.0,"compute_ms":151.5,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":517,"cpu_ms":183.1,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"Detailed"}
+BMOE_PROGRESS {"step":16,"steps":128,"wall_ms":101.7,"io_ms":0.0,"compute_ms":101.7,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":368,"cpu_ms":142.2,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" Explanation"}
+BMOE_PROGRESS {"step":17,"steps":128,"wall_ms":102.9,"io_ms":0.0,"compute_ms":102.9,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":291,"cpu_ms":127.0,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":":**"}
+BMOE_PROGRESS {"step":18,"steps":128,"wall_ms":67.2,"io_ms":0.0,"compute_ms":67.2,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":140,"cpu_ms":84.7,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"\n\n"}
+BMOE_PROGRESS {"step":19,"steps":128,"wall_ms":231.8,"io_ms":0.0,"compute_ms":231.8,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":1142,"cpu_ms":314.8,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"There"}
+BMOE_PROGRESS {"step":20,"steps":128,"wall_ms":152.0,"io_ms":0.0,"compute_ms":152.0,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":515,"cpu_ms":193.6,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" are"}
+BMOE_PROGRESS {"step":21,"steps":128,"wall_ms":268.0,"io_ms":0.0,"compute_ms":268.0,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":667,"cpu_ms":392.0,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" several"}
+BMOE_PROGRESS {"step":22,"steps":128,"wall_ms":267.3,"io_ms":0.0,"compute_ms":267.3,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":934,"cpu_ms":478.8,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" ways"}
+BMOE_PROGRESS {"step":23,"steps":128,"wall_ms":200.3,"io_ms":0.0,"compute_ms":200.3,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":507,"cpu_ms":311.7,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" to"}
+BMOE_PROGRESS {"step":24,"steps":128,"wall_ms":204.5,"io_ms":0.0,"compute_ms":204.5,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":776,"cpu_ms":321.3,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" arrive"}
+BMOE_PROGRESS {"step":25,"steps":128,"wall_ms":94.4,"io_ms":0.0,"compute_ms":94.4,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":195,"cpu_ms":99.1,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" at"}
+BMOE_PROGRESS {"step":26,"steps":128,"wall_ms":124.1,"io_ms":0.0,"compute_ms":124.1,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":685,"cpu_ms":188.5,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" this"}
+BMOE_PROGRESS {"step":27,"steps":128,"wall_ms":116.0,"io_ms":0.0,"compute_ms":116.0,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":425,"cpu_ms":146.2,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" answer"}
+BMOE_PROGRESS {"step":28,"steps":128,"wall_ms":78.3,"io_ms":0.0,"compute_ms":78.3,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":301,"cpu_ms":120.5,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":":"}
+BMOE_PROGRESS {"step":29,"steps":128,"wall_ms":66.6,"io_ms":0.0,"compute_ms":66.6,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":159,"cpu_ms":88.5,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"\n\n"}
+BMOE_PROGRESS {"step":30,"steps":128,"wall_ms":97.7,"io_ms":0.0,"compute_ms":97.7,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":273,"cpu_ms":112.5,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"**"}
+BMOE_PROGRESS {"step":31,"steps":128,"wall_ms":89.4,"io_ms":0.0,"compute_ms":89.4,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":199,"cpu_ms":92.8,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"Method"}
+BMOE_PROGRESS {"step":32,"steps":128,"wall_ms":99.5,"io_ms":0.0,"compute_ms":99.5,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":276,"cpu_ms":125.1,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" "}
+BMOE_PROGRESS {"step":33,"steps":128,"wall_ms":73.5,"io_ms":0.0,"compute_ms":73.5,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":217,"cpu_ms":92.6,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"1"}
+BMOE_PROGRESS {"step":34,"steps":128,"wall_ms":86.1,"io_ms":0.0,"compute_ms":86.1,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":238,"cpu_ms":87.5,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":":"}
+BMOE_PROGRESS {"step":35,"steps":128,"wall_ms":124.2,"io_ms":0.0,"compute_ms":124.2,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":548,"cpu_ms":184.2,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" Standard"}
+BMOE_PROGRESS {"step":36,"steps":128,"wall_ms":169.1,"io_ms":0.0,"compute_ms":169.1,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":666,"cpu_ms":176.7,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" Multip"}
+BMOE_PROGRESS {"step":37,"steps":128,"wall_ms":75.3,"io_ms":0.0,"compute_ms":75.3,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":233,"cpu_ms":95.4,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"lication"}
+BMOE_PROGRESS {"step":38,"steps":128,"wall_ms":61.4,"io_ms":0.0,"compute_ms":61.4,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":42,"cpu_ms":59.8,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"**"}
+BMOE_PROGRESS {"step":39,"steps":128,"wall_ms":50.2,"io_ms":0.0,"compute_ms":50.2,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":76,"cpu_ms":72.8,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"\n\n"}
+BMOE_PROGRESS {"step":40,"steps":128,"wall_ms":81.6,"io_ms":0.0,"compute_ms":81.6,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":274,"cpu_ms":103.9,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"Break"}
+BMOE_PROGRESS {"step":41,"steps":128,"wall_ms":99.6,"io_ms":0.0,"compute_ms":99.6,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":336,"cpu_ms":126.8,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" "}
+BMOE_PROGRESS {"step":42,"steps":128,"wall_ms":97.5,"io_ms":0.0,"compute_ms":97.5,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":296,"cpu_ms":123.5,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"2"}
+BMOE_PROGRESS {"step":43,"steps":128,"wall_ms":78.7,"io_ms":0.0,"compute_ms":78.7,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":138,"cpu_ms":91.8,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"3"}
+BMOE_PROGRESS {"step":44,"steps":128,"wall_ms":89.0,"io_ms":0.0,"compute_ms":89.0,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":372,"cpu_ms":135.1,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" into"}
+BMOE_PROGRESS {"step":45,"steps":128,"wall_ms":79.3,"io_ms":0.0,"compute_ms":79.3,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":265,"cpu_ms":130.2,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" "}
+BMOE_PROGRESS {"step":46,"steps":128,"wall_ms":86.8,"io_ms":0.0,"compute_ms":86.8,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":220,"cpu_ms":107.4,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"2"}
+BMOE_PROGRESS {"step":47,"steps":128,"wall_ms":105.2,"io_ms":0.0,"compute_ms":105.2,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":217,"cpu_ms":207.8,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"0"}
+BMOE_PROGRESS {"step":48,"steps":128,"wall_ms":142.6,"io_ms":0.0,"compute_ms":142.6,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":445,"cpu_ms":262.1,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" +"}
+BMOE_PROGRESS {"step":49,"steps":128,"wall_ms":71.8,"io_ms":0.0,"compute_ms":71.8,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":27,"cpu_ms":75.3,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" "}
+BMOE_PROGRESS {"step":50,"steps":128,"wall_ms":108.8,"io_ms":0.0,"compute_ms":108.8,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":251,"cpu_ms":161.6,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"3"}
+BMOE_PROGRESS {"step":51,"steps":128,"wall_ms":76.6,"io_ms":0.0,"compute_ms":76.6,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":197,"cpu_ms":102.9,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":":"}
+BMOE_PROGRESS {"step":52,"steps":128,"wall_ms":68.8,"io_ms":0.0,"compute_ms":68.8,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":110,"cpu_ms":79.6,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"\n"}
+BMOE_PROGRESS {"step":53,"steps":128,"wall_ms":105.5,"io_ms":0.0,"compute_ms":105.5,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":176,"cpu_ms":131.4,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"-"}
+BMOE_PROGRESS {"step":54,"steps":128,"wall_ms":109.6,"io_ms":0.0,"compute_ms":109.6,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":100,"cpu_ms":160.4,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" "}
+BMOE_PROGRESS {"step":55,"steps":128,"wall_ms":125.6,"io_ms":0.0,"compute_ms":125.6,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":299,"cpu_ms":235.4,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"1"}
+BMOE_PROGRESS {"step":56,"steps":128,"wall_ms":86.6,"io_ms":0.0,"compute_ms":86.6,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":170,"cpu_ms":109.4,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"7"}
+BMOE_PROGRESS {"step":57,"steps":128,"wall_ms":78.2,"io_ms":0.0,"compute_ms":78.2,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":171,"cpu_ms":96.2,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" ×"}
+BMOE_PROGRESS {"step":58,"steps":128,"wall_ms":85.5,"io_ms":0.0,"compute_ms":85.5,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":276,"cpu_ms":119.8,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" "}
+BMOE_PROGRESS {"step":59,"steps":128,"wall_ms":83.4,"io_ms":0.0,"compute_ms":83.4,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":193,"cpu_ms":107.7,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"2"}
+BMOE_PROGRESS {"step":60,"steps":128,"wall_ms":78.9,"io_ms":0.0,"compute_ms":78.9,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":94,"cpu_ms":96.9,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"0"}
+BMOE_PROGRESS {"step":61,"steps":128,"wall_ms":69.2,"io_ms":0.0,"compute_ms":69.2,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":187,"cpu_ms":110.1,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" ="}
+BMOE_PROGRESS {"step":62,"steps":128,"wall_ms":94.3,"io_ms":0.0,"compute_ms":94.3,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":313,"cpu_ms":127.0,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" "}
+BMOE_PROGRESS {"step":63,"steps":128,"wall_ms":96.7,"io_ms":0.0,"compute_ms":96.7,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":466,"cpu_ms":161.4,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"3"}
+BMOE_PROGRESS {"step":64,"steps":128,"wall_ms":67.7,"io_ms":0.0,"compute_ms":67.7,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":63,"cpu_ms":64.2,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"4"}
+BMOE_PROGRESS {"step":65,"steps":128,"wall_ms":61.0,"io_ms":0.0,"compute_ms":61.0,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":35,"cpu_ms":62.1,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"0"}
+BMOE_PROGRESS {"step":66,"steps":128,"wall_ms":108.1,"io_ms":0.0,"compute_ms":108.1,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":386,"cpu_ms":138.7,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"\n"}
+BMOE_PROGRESS {"step":67,"steps":128,"wall_ms":99.2,"io_ms":0.0,"compute_ms":99.2,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":284,"cpu_ms":129.2,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"-"}
+BMOE_PROGRESS {"step":68,"steps":128,"wall_ms":83.6,"io_ms":0.0,"compute_ms":83.6,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":303,"cpu_ms":108.0,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" "}
+BMOE_PROGRESS {"step":69,"steps":128,"wall_ms":90.9,"io_ms":0.0,"compute_ms":90.9,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":207,"cpu_ms":96.1,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"1"}
+BMOE_PROGRESS {"step":70,"steps":128,"wall_ms":72.0,"io_ms":0.0,"compute_ms":72.0,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":289,"cpu_ms":113.0,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"7"}
+BMOE_PROGRESS {"step":71,"steps":128,"wall_ms":77.0,"io_ms":0.0,"compute_ms":77.0,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":224,"cpu_ms":91.8,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" ×"}
+BMOE_PROGRESS {"step":72,"steps":128,"wall_ms":53.4,"io_ms":0.0,"compute_ms":53.4,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":57,"cpu_ms":62.8,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" "}
+BMOE_PROGRESS {"step":73,"steps":128,"wall_ms":67.1,"io_ms":0.0,"compute_ms":67.1,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":134,"cpu_ms":91.2,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"3"}
+BMOE_PROGRESS {"step":74,"steps":128,"wall_ms":69.6,"io_ms":0.0,"compute_ms":69.6,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":226,"cpu_ms":107.3,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" ="}
+BMOE_PROGRESS {"step":75,"steps":128,"wall_ms":86.9,"io_ms":0.0,"compute_ms":86.9,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":205,"cpu_ms":93.7,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" "}
+BMOE_PROGRESS {"step":76,"steps":128,"wall_ms":74.8,"io_ms":0.0,"compute_ms":74.8,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":185,"cpu_ms":91.4,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"5"}
+BMOE_PROGRESS {"step":77,"steps":128,"wall_ms":81.5,"io_ms":0.0,"compute_ms":81.5,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":156,"cpu_ms":106.2,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"1"}
+BMOE_PROGRESS {"step":78,"steps":128,"wall_ms":60.2,"io_ms":0.0,"compute_ms":60.2,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":50,"cpu_ms":60.3,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"\n"}
+BMOE_PROGRESS {"step":79,"steps":128,"wall_ms":77.9,"io_ms":0.0,"compute_ms":77.9,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":120,"cpu_ms":88.2,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"-"}
+BMOE_PROGRESS {"step":80,"steps":128,"wall_ms":65.8,"io_ms":0.0,"compute_ms":65.8,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":55,"cpu_ms":63.9,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" "}
+BMOE_PROGRESS {"step":81,"steps":128,"wall_ms":69.9,"io_ms":0.0,"compute_ms":69.9,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":119,"cpu_ms":87.0,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"3"}
+BMOE_PROGRESS {"step":82,"steps":128,"wall_ms":76.2,"io_ms":0.0,"compute_ms":76.2,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":150,"cpu_ms":85.4,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"4"}
+BMOE_PROGRESS {"step":83,"steps":128,"wall_ms":72.5,"io_ms":0.0,"compute_ms":72.5,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":171,"cpu_ms":83.6,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"0"}
+BMOE_PROGRESS {"step":84,"steps":128,"wall_ms":64.0,"io_ms":0.0,"compute_ms":64.0,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":153,"cpu_ms":83.0,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" +"}
+BMOE_PROGRESS {"step":85,"steps":128,"wall_ms":67.0,"io_ms":0.0,"compute_ms":67.0,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":158,"cpu_ms":84.8,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" "}
+BMOE_PROGRESS {"step":86,"steps":128,"wall_ms":95.2,"io_ms":0.0,"compute_ms":95.2,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":295,"cpu_ms":118.9,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"5"}
+BMOE_PROGRESS {"step":87,"steps":128,"wall_ms":59.1,"io_ms":0.0,"compute_ms":59.1,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":86,"cpu_ms":68.5,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"1"}
+BMOE_PROGRESS {"step":88,"steps":128,"wall_ms":59.6,"io_ms":0.0,"compute_ms":59.6,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":122,"cpu_ms":77.8,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" ="}
+BMOE_PROGRESS {"step":89,"steps":128,"wall_ms":70.8,"io_ms":0.0,"compute_ms":70.8,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":154,"cpu_ms":80.9,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" **"}
+BMOE_PROGRESS {"step":90,"steps":128,"wall_ms":67.2,"io_ms":0.0,"compute_ms":67.2,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":204,"cpu_ms":94.3,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"3"}
+BMOE_PROGRESS {"step":91,"steps":128,"wall_ms":56.6,"io_ms":0.0,"compute_ms":56.6,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":91,"cpu_ms":70.4,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"9"}
+BMOE_PROGRESS {"step":92,"steps":128,"wall_ms":48.9,"io_ms":0.0,"compute_ms":48.9,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":8,"cpu_ms":56.1,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"1"}
+BMOE_PROGRESS {"step":93,"steps":128,"wall_ms":61.9,"io_ms":0.0,"compute_ms":61.9,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":93,"cpu_ms":74.5,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"**"}
+BMOE_PROGRESS {"step":94,"steps":128,"wall_ms":51.7,"io_ms":0.0,"compute_ms":51.7,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":69,"cpu_ms":63.2,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"\n\n"}
+BMOE_PROGRESS {"step":95,"steps":128,"wall_ms":66.8,"io_ms":0.0,"compute_ms":66.8,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":176,"cpu_ms":88.8,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"**"}
+BMOE_PROGRESS {"step":96,"steps":128,"wall_ms":72.5,"io_ms":0.0,"compute_ms":72.5,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":116,"cpu_ms":74.6,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"Method"}
+BMOE_PROGRESS {"step":97,"steps":128,"wall_ms":56.6,"io_ms":0.0,"compute_ms":56.6,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":53,"cpu_ms":60.5,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" "}
+BMOE_PROGRESS {"step":98,"steps":128,"wall_ms":54.7,"io_ms":0.0,"compute_ms":54.7,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":30,"cpu_ms":58.6,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"2"}
+BMOE_PROGRESS {"step":99,"steps":128,"wall_ms":53.9,"io_ms":0.0,"compute_ms":53.9,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":24,"cpu_ms":64.3,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":":"}
+BMOE_PROGRESS {"step":100,"steps":128,"wall_ms":103.4,"io_ms":0.0,"compute_ms":103.4,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":394,"cpu_ms":156.0,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" Distrib"}
+BMOE_PROGRESS {"step":101,"steps":128,"wall_ms":83.4,"io_ms":0.0,"compute_ms":83.4,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":204,"cpu_ms":105.5,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"utive"}
+BMOE_PROGRESS {"step":102,"steps":128,"wall_ms":79.6,"io_ms":0.0,"compute_ms":79.6,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":200,"cpu_ms":110.3,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" Property"}
+BMOE_PROGRESS {"step":103,"steps":128,"wall_ms":56.7,"io_ms":0.0,"compute_ms":56.7,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":70,"cpu_ms":66.3,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"**"}
+BMOE_PROGRESS {"step":104,"steps":128,"wall_ms":54.0,"io_ms":0.0,"compute_ms":54.0,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":27,"cpu_ms":57.6,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"\n\n"}
+BMOE_PROGRESS {"step":105,"steps":128,"wall_ms":70.3,"io_ms":0.0,"compute_ms":70.3,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":175,"cpu_ms":96.0,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"Rew"}
+BMOE_PROGRESS {"step":106,"steps":128,"wall_ms":52.8,"io_ms":0.0,"compute_ms":52.8,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":33,"cpu_ms":63.5,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"rite"}
+BMOE_PROGRESS {"step":107,"steps":128,"wall_ms":64.6,"io_ms":0.0,"compute_ms":64.6,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":188,"cpu_ms":98.5,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" "}
+BMOE_PROGRESS {"step":108,"steps":128,"wall_ms":68.4,"io_ms":0.0,"compute_ms":68.4,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":56,"cpu_ms":71.9,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"1"}
+BMOE_PROGRESS {"step":109,"steps":128,"wall_ms":61.8,"io_ms":0.0,"compute_ms":61.8,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":137,"cpu_ms":90.0,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"7"}
+BMOE_PROGRESS {"step":110,"steps":128,"wall_ms":74.5,"io_ms":0.0,"compute_ms":74.5,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":124,"cpu_ms":93.2,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" as"}
+BMOE_PROGRESS {"step":111,"steps":128,"wall_ms":84.3,"io_ms":0.0,"compute_ms":84.3,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":256,"cpu_ms":119.4,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" ("}
+BMOE_PROGRESS {"step":112,"steps":128,"wall_ms":61.5,"io_ms":0.0,"compute_ms":61.5,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":147,"cpu_ms":87.2,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"1"}
+BMOE_PROGRESS {"step":113,"steps":128,"wall_ms":71.3,"io_ms":0.0,"compute_ms":71.3,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":131,"cpu_ms":86.2,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"0"}
+BMOE_PROGRESS {"step":114,"steps":128,"wall_ms":64.5,"io_ms":0.0,"compute_ms":64.5,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":123,"cpu_ms":78.7,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" +"}
+BMOE_PROGRESS {"step":115,"steps":128,"wall_ms":63.7,"io_ms":0.0,"compute_ms":63.7,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":118,"cpu_ms":83.6,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" "}
+BMOE_PROGRESS {"step":116,"steps":128,"wall_ms":63.1,"io_ms":0.0,"compute_ms":63.1,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":82,"cpu_ms":77.8,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"7"}
+BMOE_PROGRESS {"step":117,"steps":128,"wall_ms":55.9,"io_ms":0.0,"compute_ms":55.9,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":30,"cpu_ms":58.7,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"):"}
+BMOE_PROGRESS {"step":118,"steps":128,"wall_ms":56.5,"io_ms":0.0,"compute_ms":56.5,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":108,"cpu_ms":74.6,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"\n"}
+BMOE_PROGRESS {"step":119,"steps":128,"wall_ms":68.9,"io_ms":0.0,"compute_ms":68.9,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":86,"cpu_ms":78.6,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"-"}
+BMOE_PROGRESS {"step":120,"steps":128,"wall_ms":60.2,"io_ms":0.0,"compute_ms":60.2,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":107,"cpu_ms":73.4,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" "}
+BMOE_PROGRESS {"step":121,"steps":128,"wall_ms":68.5,"io_ms":0.0,"compute_ms":68.5,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":141,"cpu_ms":87.3,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"1"}
+bmoe: decode cost: 69.5 ms/token of compute at 8 thread(s), the median of 7 windows
+BMOE_PROGRESS {"step":122,"steps":128,"wall_ms":51.7,"io_ms":0.0,"compute_ms":51.7,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":71,"cpu_ms":68.8,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"0"}
+BMOE_PROGRESS {"step":123,"steps":128,"wall_ms":58.2,"io_ms":0.0,"compute_ms":58.2,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":90,"cpu_ms":67.2,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" ×"}
+BMOE_PROGRESS {"step":124,"steps":128,"wall_ms":61.6,"io_ms":0.0,"compute_ms":61.6,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":90,"cpu_ms":66.7,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" "}
+BMOE_PROGRESS {"step":125,"steps":128,"wall_ms":59.8,"io_ms":0.0,"compute_ms":59.8,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":76,"cpu_ms":68.2,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"2"}
+BMOE_PROGRESS {"step":126,"steps":128,"wall_ms":53.0,"io_ms":0.0,"compute_ms":53.0,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":17,"cpu_ms":60.2,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":"3"}
+BMOE_PROGRESS {"step":127,"steps":128,"wall_ms":49.7,"io_ms":0.0,"compute_ms":49.7,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":79,"cpu_ms":63.5,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" ="}
+BMOE_PROGRESS {"step":128,"steps":128,"wall_ms":77.4,"io_ms":0.0,"compute_ms":77.4,"mgmt_ms":0.0,"stall_ms":0.0,"read_mb":0.00,"cache_hit_pct":-1.0,"majflt":189,"cpu_ms":97.9,"dense_resident_frac":-1.000,"delta_reasoning":"","delta_text":" "}
+llama_moe_cache: copy callbacks 5240: wait prefetch 255.7 ms, wait device 8.0 ms, host 17532.6 ms
+llama_moe_cache: ubatch <= 8: hits = 36071, misses = 5558 (1371 on the CPU), hit rate = 86.65%, uploaded = 3681.76 MiB
+llama_moe_cache: ubatch  > 8: hits = 863, misses = 3312 (21 on the CPU), hit rate = 20.67%, uploaded = 2848.63 MiB
+=== answer ===
+17 × 23 = **391**
+
+**Detailed Explanation:**
+
+There are several ways to arrive at this answer:
+
+**Method 1: Standard Multiplication**
+
+Break 23 into 20 + 3:
+- 17 × 20 = 340
+- 17 × 3 = 51
+- 340 + 51 = **391**
+
+**Method 2: Distributive Property**
+
+Rewrite 17 as (10 + 7):
+- 10 × 23 =
+=== perf ===
+generation: 128 tokens, 0.103 s/token (9.754 tok/s)
+compute: 16.8% CPU occupancy (0.1374 cpu-s/token over 8 threads), 251.75 major faults/token
+prefill: 44 tokens, 14.701 s (3.0 tok/s) | model load 5.065 s | TTFT 19.766 s
+mode: experts on the device from a 2800 MiB cache, dense anon

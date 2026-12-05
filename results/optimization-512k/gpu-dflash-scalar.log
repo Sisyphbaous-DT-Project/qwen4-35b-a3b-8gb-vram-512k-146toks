@@ -1,0 +1,12 @@
+attention 32:8 anchor=0 window=2048 tc=0 causal=0 max_code=0 max_rel_scale=0.000000 rel_rms=0.005099 hash=c27bf70719525d30
+attention 32:8 anchor=97 window=19 tc=0 causal=0 max_code=0 max_rel_scale=0.000001 rel_rms=0.005160 hash=2ebe838b4049827f
+attention 32:8 anchor=2183 window=2048 tc=0 causal=0 max_code=0 max_rel_scale=0.000003 rel_rms=0.005382 hash=5240feeb184e9e19
+attention 32:8 anchor=0 window=2048 tc=0 causal=1 max_code=0 max_rel_scale=0.000000 rel_rms=0.004520 hash=f3f11f645c4860a7
+attention 32:8 anchor=97 window=19 tc=0 causal=1 max_code=0 max_rel_scale=0.000001 rel_rms=0.005127 hash=bf9ae0d2f83e6e82
+attention 32:8 anchor=2183 window=2048 tc=0 causal=1 max_code=1 max_rel_scale=0.000003 rel_rms=0.005351 hash=170b58f31289289b
+attention 16:2 anchor=0 window=2048 tc=0 causal=0 max_code=0 max_rel_scale=0.000000 rel_rms=0.005623 hash=8713c53652c37119
+attention 16:2 anchor=97 window=19 tc=0 causal=0 max_code=0 max_rel_scale=0.000000 rel_rms=0.005223 hash=b48f591de4a04881
+attention 16:2 anchor=2183 window=2048 tc=0 causal=0 max_code=0 max_rel_scale=0.000003 rel_rms=0.005383 hash=0bde03058a26edca
+attention 16:2 anchor=0 window=2048 tc=0 causal=1 max_code=0 max_rel_scale=0.000000 rel_rms=0.004732 hash=6db8797ac919a81b
+attention 16:2 anchor=97 window=19 tc=0 causal=1 max_code=0 max_rel_scale=0.000000 rel_rms=0.005264 hash=4418d281d87d45c1
+attention 16:2 anchor=2183 window=2048 tc=0 causal=1 max_code=1 max_rel_scale=0.000003 rel_rms=0.005404 hash=975b0b2b8df22213

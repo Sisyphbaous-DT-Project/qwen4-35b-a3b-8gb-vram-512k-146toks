@@ -1,0 +1,26 @@
+[
+  {
+    "name": "mtp-q2-slim",
+    "exe": "@STRATA_ROOT@/build-q4lite/strata",
+    "omit": [
+      "--draft",
+      "--draft-tap",
+      "--draft-fallback",
+      "--draft-model",
+      "--draft-conf"
+    ],
+    "env": {
+      "STRATA_MTP_FULL_HEAD": "1"
+    },
+    "flags": [
+      "--prompt-cache-tail"
+    ],
+    "args": {
+      "--mtp": "@MODEL_ROOT@/mtp-q2-slim-rt",
+      "--spec": "3",
+      "--spec-min-p": "0.5",
+      "--kv-resident": "20480",
+      "--prefill": "auto:8192"
+    }
+  }
+]

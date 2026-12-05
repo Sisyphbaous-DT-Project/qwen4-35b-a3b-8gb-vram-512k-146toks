@@ -41,6 +41,30 @@
       "repository": "generated locally with Strata tools/dflash2_pack.py --q4_0",
       "size_bytes": 405419008,
       "sha256": "0396fbc9a0569ec33e3890408491ccb1dc7e5c2fc5e771a58763293beed21d29"
+    },
+    {
+      "name": "DFlash2 Q4_0 runtime pack with Q4_0 selector codebooks",
+      "repository": "generated locally with Strata tools/dflash2_pack.py --convert-selector",
+      "size_bytes": 222655488,
+      "sha256": "5998c27230a728413d0011a3f9522ea9f856b1ccd8d7f078c4a3335b62ff008b"
     }
-  ]
+  ],
+  "mtp_q2_slim_runtime": {
+    "dense.bin": {
+      "size_bytes": 67713024,
+      "sha256": "f492eb8e3f67cb365caeb6f0bb4129568a7026f673958bdb7d7fce11bd701298"
+    },
+    "dense.txt": {
+      "size_bytes": 1640,
+      "sha256": "9d475b858ef422d4ebd37bd5e554b736e37c24d067e301d1ea1a0d31492e8be5"
+    },
+    "experts.bin": {
+      "size_bytes": 226492416,
+      "sha256": "f59898868a63c178963eb7aee11549583a38c995935b77ee99bbe6d52f6da1e4"
+    },
+    "experts.txt": {
+      "size_bytes": 87,
+      "sha256": "97162ddabd06ce114e6908de5c84671663be6fd540ada7c8c8c8cd06dedf5b5e"
+    }
+  }
 }

@@ -1,0 +1,14 @@
+[
+  {"name": "old"},
+  {
+    "name": "optimized",
+    "exe": "@STRATA_ROOT@/build-q4lite/strata",
+    "flags": ["--prompt-cache-tail"],
+    "args": {
+      "--draft-model": "@MODEL_ROOT@/dflash2-selector-q4.pack",
+      "--draft-conf": "0.55",
+      "--kv-resident": "20480",
+      "--prefill": "auto:8192"
+    }
+  }
+]
