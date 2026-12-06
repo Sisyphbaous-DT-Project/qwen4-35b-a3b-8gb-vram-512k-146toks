@@ -1,0 +1,2 @@
+local-strata: starting strata
+q4-int8-baseline-fill-local-strata: RuntimeError: Engine stdout closed

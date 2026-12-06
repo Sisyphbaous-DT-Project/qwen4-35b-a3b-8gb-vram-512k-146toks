@@ -1,0 +1,115 @@
+[
+  {
+    "name": "hot-static",
+    "exe": "@STRATA_ROOT@/build-q4lite/strata",
+    "env": {
+      "STRATA_PREFILL_LAYER_MAJOR": "1",
+      "STRATA_PREFILL_LM_R": "vram",
+      "STRATA_PREFILL_LM_TOKENS": "6144",
+      "STRATA_PREFILL_LM_MARGIN_MIB": "160",
+      "STRATA_PF_FUSED": "0",
+      "STRATA_DECODE_TIMING": "1",
+      "STRATA_RESIDENT_PIN": "0"
+    },
+    "args": {
+      "--prefill": "2048",
+      "--expert-cache": "1050",
+      "--resident-budget-gib": "10.5",
+      "--expert-profile": "@MODEL_ROOT@/expert-profile-iq4.bin",
+      "--adapt-swaps": "0"
+    }
+  },
+  {
+    "name": "hot-async",
+    "exe": "@STRATA_ROOT@/build-q4lite/strata",
+    "env": {
+      "STRATA_PREFILL_LAYER_MAJOR": "1",
+      "STRATA_PREFILL_LM_R": "vram",
+      "STRATA_PREFILL_LM_TOKENS": "6144",
+      "STRATA_PREFILL_LM_MARGIN_MIB": "160",
+      "STRATA_PF_FUSED": "0",
+      "STRATA_DECODE_TIMING": "1",
+      "STRATA_RESIDENT_PIN": "0"
+    },
+    "args": {
+      "--prefill": "2048",
+      "--expert-cache": "1050",
+      "--resident-budget-gib": "10.5",
+      "--expert-profile": "@MODEL_ROOT@/expert-profile-iq4.bin",
+      "--adapt-async": "1",
+      "--adapt-every": "4",
+      "--adapt-swaps": "64"
+    }
+  },
+  {
+    "name": "hot-lazy",
+    "exe": "@STRATA_ROOT@/build-q4lite/strata",
+    "env": {
+      "STRATA_PREFILL_LAYER_MAJOR": "1",
+      "STRATA_PREFILL_LM_R": "vram",
+      "STRATA_PREFILL_LM_TOKENS": "6144",
+      "STRATA_PREFILL_LM_MARGIN_MIB": "160",
+      "STRATA_PF_FUSED": "0",
+      "STRATA_DECODE_TIMING": "1",
+      "STRATA_RESIDENT_PIN": "0"
+    },
+    "args": {
+      "--prefill": "2048",
+      "--expert-cache": "1050",
+      "--resident-budget-gib": "10.5",
+      "--expert-profile": "@MODEL_ROOT@/expert-profile-iq4.bin",
+      "--adapt-every": "12",
+      "--adapt-swaps": "64",
+      "--adapt-decay": "0.90"
+    }
+  },
+  {
+    "name": "hot-l3",
+    "exe": "@STRATA_ROOT@/build-q4lite/strata",
+    "env": {
+      "STRATA_PREFILL_LAYER_MAJOR": "1",
+      "STRATA_PREFILL_LM_R": "vram",
+      "STRATA_PREFILL_LM_TOKENS": "6144",
+      "STRATA_PREFILL_LM_MARGIN_MIB": "160",
+      "STRATA_PF_FUSED": "0",
+      "STRATA_DECODE_TIMING": "1",
+      "STRATA_RESIDENT_PIN": "0",
+      "STRATA_L3_PF": "1",
+      "STRATA_L3_PF_TOP": "4",
+      "STRATA_RAM_ADAPT": "1",
+      "STRATA_RAM_ADAPT2": "1"
+    },
+    "args": {
+      "--prefill": "2048",
+      "--expert-cache": "1050",
+      "--resident-budget-gib": "10.5",
+      "--expert-profile": "@MODEL_ROOT@/expert-profile-iq4.bin",
+      "--adapt-every": "8",
+      "--adapt-swaps": "64"
+    }
+  },
+  {
+    "name": "hot-pinned",
+    "exe": "@STRATA_ROOT@/build-q4lite/strata",
+    "env": {
+      "STRATA_PREFILL_LAYER_MAJOR": "1",
+      "STRATA_PREFILL_LM_R": "vram",
+      "STRATA_PREFILL_LM_TOKENS": "6144",
+      "STRATA_PREFILL_LM_MARGIN_MIB": "160",
+      "STRATA_PF_FUSED": "0",
+      "STRATA_DECODE_TIMING": "1",
+      "STRATA_RESIDENT_PIN": "1",
+      "STRATA_PARTIAL_PIN": "1",
+      "STRATA_PARTIAL_PIN_GIB": "6",
+      "STRATA_PIN_GUARD": "0"
+    },
+    "args": {
+      "--prefill": "2048",
+      "--expert-cache": "1050",
+      "--resident-budget-gib": "9",
+      "--expert-profile": "@MODEL_ROOT@/expert-profile-iq4.bin",
+      "--adapt-every": "8",
+      "--adapt-swaps": "64"
+    }
+  }
+]

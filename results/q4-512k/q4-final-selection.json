@@ -1,0 +1,52 @@
+{
+  "chosen": {
+    "name": "hot-lazy-reuse",
+    "prefill": 1131.661873909265,
+    "decode_cached": 41.237066161453825,
+    "decode_fresh": 33.995538085626265,
+    "pcie": 13.3,
+    "score_s": 61.27024999999999
+  },
+  "all": [
+    {
+      "name": "hot-static",
+      "prefill": 607.1935954993352,
+      "decode_cached": 40.845806883542735,
+      "decode_fresh": 40.00750140651372,
+      "pcie": 13.3,
+      "score_s": 110.2149
+    },
+    {
+      "name": "hot-lazy",
+      "prefill": 1096.6208051049089,
+      "decode_cached": 42.95160277289237,
+      "decode_fresh": 33.19415990249215,
+      "pcie": 6.7,
+      "score_s": 62.89335
+    },
+    {
+      "name": "hot-lazy-reuse",
+      "prefill": 1131.661873909265,
+      "decode_cached": 41.237066161453825,
+      "decode_fresh": 33.995538085626265,
+      "pcie": 13.3,
+      "score_s": 61.27024999999999
+    },
+    {
+      "name": "hot-lazy-qsa",
+      "prefill": 1110.5737395169203,
+      "decode_cached": 40.429855050201155,
+      "decode_fresh": 31.618991156563414,
+      "pcie": 13.4,
+      "score_s": 62.44069999999999
+    },
+    {
+      "name": "hot-lazy-fusion",
+      "prefill": 484.16399017570376,
+      "decode_cached": 43.35644993675798,
+      "decode_fresh": 31.807564236369963,
+      "pcie": 13.3,
+      "score_s": 136.75549999999998
+    }
+  ]
+}

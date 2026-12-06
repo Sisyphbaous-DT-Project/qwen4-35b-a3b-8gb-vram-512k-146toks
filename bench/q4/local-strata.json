@@ -1,0 +1,6 @@
+[
+  {
+    "name": "local-strata",
+    "exe": "@STRATA_ROOT@/build-q4lite-original/strata"
+  }
+]

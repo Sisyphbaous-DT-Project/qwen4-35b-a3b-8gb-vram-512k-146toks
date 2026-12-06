@@ -1,0 +1,15 @@
+[
+  {
+    "name": "original-pinned-reserve",
+    "exe": "@STRATA_ROOT@/build-q4lite-original/strata",
+    "args": {
+      "--expert-cache": "953",
+      "--resident-budget-gib": "10.5",
+      "--prefill": "1280"
+    },
+    "env": {
+      "STRATA_PIN_GUARD": "2",
+      "STRATA_PIN_RESERVE_GIB": "10"
+    }
+  }
+]

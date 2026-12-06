@@ -1,0 +1,33 @@
+[
+  {
+    "name": "official-mtp",
+    "exe": "@CONFIG_REPO@/scripts/q4-official-engine.sh",
+    "env": {
+      "STRATA_PREFILL_LAYER_MAJOR": "1",
+      "STRATA_PREFILL_LM_R": "vram",
+      "STRATA_PREFILL_LM_TOKENS": "6144",
+      "STRATA_PREFILL_LM_MARGIN_MIB": "160",
+      "STRATA_PF_FUSED": "0",
+      "STRATA_DECODE_TIMING": "1",
+      "STRATA_RESIDENT_PIN": "0",
+      "STRATA_MTP_FULL_HEAD": "1"
+    },
+    "args": {
+      "--prefill": "2048",
+      "--expert-cache": "1050",
+      "--resident-budget-gib": "10.5",
+      "--expert-profile": "@MODEL_ROOT@/expert-profile-iq4.bin",
+      "--spec": "3",
+      "--draft-conf": "0.50",
+      "--mtp": "@MODEL_ROOT@/mtp-q2-slim-rt",
+      "--spec-min-p": "0.5"
+    },
+    "omit": [
+      "--draft",
+      "--draft-tap",
+      "--draft-fallback",
+      "--draft-model",
+      "--draft-conf"
+    ]
+  }
+]

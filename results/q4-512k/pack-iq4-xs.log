@@ -1,0 +1,4 @@
+index.txt: 901 tensors, 252 served natively, 0 in extra.bin, arena 0.75 GiB
+conversions.json: 382 tensors converted to the engine's form (80 exact, 302 rounded; max |err| 0.0156)
+compat-bf16: 302 tensors, 0.65 GiB; expert and PLE table bytes unchanged
+tokenizer/: vocab 248320, merges 247587, pre qwen4, specials {'tokenizer.ggml.eos_token_id': 248046, 'tokenizer.ggml.padding_token_id': 248044}

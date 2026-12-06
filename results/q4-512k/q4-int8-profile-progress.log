@@ -1,0 +1,7 @@
+profiled: starting strata
+profiled READY 524288 stop hold holdb {'pcie': 13.4, 'expert_slots': 1050, 'free_vram_mib': 602, 'resident_kv_cells': 20480, 'draft_vram_mib': 242}
+profiled warmup begin 18 tokens
+{"arm": "profiled", "case": "warmup", "prompt": 18, "new": 18, "reused": 0, "out": 48, "finish": "length", "first_s": 0.56238, "wall_s": 2.55516, "prefill_ms": 500.3, "decode_ms": 2019.5, "prefill_tps": 35.97841295222866, "decode_tps": 23.768259470165884, "accepted": 20, "offered": 39, "expert_file_reads": 197, "chunk": 0, "quality_n": 0, "quality_passed": 0, "token_hash": "1d05caaa6fff6aa0", "pcie": 13.4, "expert_slots": 1050, "free_vram_mib": 602, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+profiled 65536 begin 64067 tokens
+profiled 65536 PP 43008 64067 45703 941.0
+{"arm": "profiled", "case": "65536", "prompt": 64067, "new": 64067, "reused": 0, "out": 256, "finish": "length", "first_s": 68.32642, "wall_s": 76.06303, "prefill_ms": 68267.2, "decode_ms": 7770.5, "prefill_tps": 938.4741134834884, "decode_tps": 32.94511292709607, "accepted": 118, "offered": 152, "expert_file_reads": 3566, "chunk": 2048, "quality_n": 3, "quality_passed": 3, "token_hash": "62bfe54f8c973d0c", "pcie": 13.4, "expert_slots": 1050, "free_vram_mib": 602, "resident_kv_cells": 20480, "draft_vram_mib": 242}

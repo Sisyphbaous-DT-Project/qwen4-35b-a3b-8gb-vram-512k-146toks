@@ -1,0 +1,10 @@
+Compiling src/prefill/prefill.cpp
+@STRATA_ROOT@/engine/src/prefill/prefill.cpp: In lambda function:
+@STRATA_ROOT@/engine/src/prefill/prefill.cpp:8621:29: warning: unused variable ‘ssq’ [-Wunused-variable]
+ 8621 |         core::SessionState* ssq = ss_of((size_t) sb.seg);
+      |                             ^~~
+@STRATA_ROOT@/engine/src/prefill/prefill.cpp: In member function ‘bool strata::prefill::Prefill::lm_run(const std::vector<Seg>&, int, const std::vector<LmSub>*, std::string&)’:
+@STRATA_ROOT@/engine/src/prefill/prefill.cpp:8542:16: warning: unused variable ‘multi’ [-Wunused-variable]
+ 8542 |     const bool multi = segs.size() > 1;
+      |                ^~~~~
+Linking strata

@@ -1,0 +1,70 @@
+[
+  {
+    "name": "route-tables",
+    "exe": "@STRATA_ROOT@/build-q4lite/strata",
+    "env": {
+      "STRATA_PREFILL_LAYER_MAJOR": "1",
+      "STRATA_PREFILL_LM_R": "vram",
+      "STRATA_PREFILL_LM_TOKENS": "6144",
+      "STRATA_PREFILL_LM_MARGIN_MIB": "160",
+      "STRATA_PF_FUSED": "0"
+    }
+  },
+  {
+    "name": "ram-kv-reuse",
+    "exe": "@STRATA_ROOT@/build-q4lite/strata",
+    "env": {
+      "STRATA_PREFILL_LAYER_MAJOR": "1",
+      "STRATA_PREFILL_LM_R": "vram",
+      "STRATA_PREFILL_LM_TOKENS": "8192",
+      "STRATA_PREFILL_LM_MARGIN_MIB": "160",
+      "STRATA_QSA_STAGE_REUSE": "1",
+      "STRATA_PF_FUSED": "0",
+      "STRATA_PIN_RESERVE_MIB": "384"
+    },
+    "args": {
+      "--resident-budget-gib": "8",
+      "--kv-resident": "8192",
+      "--vram-reserve-mib": "384"
+    }
+  },
+  {
+    "name": "pageable-hot-kv-reuse",
+    "exe": "@STRATA_ROOT@/build-q4lite/strata",
+    "env": {
+      "STRATA_PREFILL_LAYER_MAJOR": "1",
+      "STRATA_PREFILL_LM_R": "vram",
+      "STRATA_PREFILL_LM_TOKENS": "8192",
+      "STRATA_PREFILL_LM_MARGIN_MIB": "160",
+      "STRATA_QSA_STAGE_REUSE": "1",
+      "STRATA_PF_FUSED": "0",
+      "STRATA_RESIDENT_PIN": "0"
+    },
+    "args": {
+      "--resident-budget-gib": "11",
+      "--kv-resident": "8192",
+      "--vram-reserve-mib": "384"
+    }
+  },
+  {
+    "name": "compact-kv-reuse",
+    "exe": "@STRATA_ROOT@/build-q4lite/strata",
+    "env": {
+      "STRATA_PREFILL_LAYER_MAJOR": "1",
+      "STRATA_PREFILL_LM_R": "vram",
+      "STRATA_PREFILL_LM_TOKENS": "8192",
+      "STRATA_PREFILL_LM_MARGIN_MIB": "160",
+      "STRATA_QSA_STAGE_REUSE": "1",
+      "STRATA_PF_FUSED": "0",
+      "STRATA_PIN_RESERVE_MIB": "384"
+    },
+    "args": {
+      "--resident-budget-gib": "7",
+      "--kv-resident": "4096",
+      "--vram-reserve-mib": "256"
+    },
+    "flags": [
+      "--prefill-head-alias"
+    ]
+  }
+]

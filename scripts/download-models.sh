@@ -2,18 +2,25 @@
 set -euo pipefail
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 model_root=${MODEL_ROOT:?请设置 MODEL_ROOT}
-python - "$root/model-artifacts.json" "$model_root" "${1:-}" <<'PY'
+python - "$root/model-artifacts.json" "$model_root" "$@" <<'PY'
+import argparse
 import hashlib
 import json
 import subprocess
 import sys
 from pathlib import Path
 
+parser = argparse.ArgumentParser()
+parser.add_argument("--q4", action="store_true")
+parser.add_argument("--mtp", action="store_true")
+args = parser.parse_args(sys.argv[3:])
 manifest = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 raw = Path(sys.argv[2]) / "weights"
-for item in manifest["artifacts"]:
+shared = [item for item in manifest["artifacts"] if not item.get("path", "").startswith("UD-IQ2_XXS/")]
+artifacts = manifest["q4_artifacts"] + shared if args.q4 else manifest["artifacts"]
+for item in artifacts:
     repo, path = item["repository"], item.get("path")
-    if not path or (path.startswith("MTP/") and sys.argv[3] != "--mtp"):
+    if not path or (path.startswith("MTP/") and not args.mtp):
         continue
     folder = raw / repo.split("/")[0]
     file = folder / path

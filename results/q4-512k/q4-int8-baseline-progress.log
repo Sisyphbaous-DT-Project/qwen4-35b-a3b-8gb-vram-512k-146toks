@@ -1,0 +1,42 @@
+local-strata: starting strata
+local-strata READY 524288 stop hold holdb {'pcie': 13.3, 'expert_slots': 953, 'free_vram_mib': 808, 'resident_kv_cells': 20480, 'draft_vram_mib': 242}
+local-strata warmup begin 18 tokens
+{"arm": "local-strata", "case": "warmup", "prompt": 18, "new": 18, "reused": 0, "out": 48, "finish": "length", "first_s": 0.89216, "wall_s": 3.15585, "prefill_ms": 836.6, "decode_ms": 2297.5, "prefill_tps": 21.51565861821659, "decode_tps": 20.89227421109902, "accepted": 19, "offered": 44, "expert_file_reads": 3476, "chunk": 0, "quality_n": 0, "quality_passed": 0, "token_hash": "14dd4e17a35421f5", "pcie": 13.3, "expert_slots": 953, "free_vram_mib": 808, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+local-strata chat begin 41 tokens
+{"arm": "local-strata", "case": "chat", "prompt": 41, "new": 41, "reused": 0, "out": 256, "finish": "length", "first_s": 0.86642, "wall_s": 8.25272, "prefill_ms": 836.6, "decode_ms": 7411.8, "prefill_tps": 49.00788907482668, "decode_tps": 34.539518065786986, "accepted": 110, "offered": 142, "expert_file_reads": 9118, "chunk": 0, "quality_n": 0, "quality_passed": 0, "token_hash": "88a51a5cd277e339", "pcie": 13.3, "expert_slots": 953, "free_vram_mib": 808, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+local-strata code begin 49 tokens
+{"arm": "local-strata", "case": "code", "prompt": 49, "new": 49, "reused": 0, "out": 256, "finish": "length", "first_s": 1.023, "wall_s": 7.17559, "prefill_ms": 970.8, "decode_ms": 6199.3, "prefill_tps": 50.47383601153688, "decode_tps": 41.294984917651995, "accepted": 168, "offered": 217, "expert_file_reads": 9116, "chunk": 0, "quality_n": 0, "quality_passed": 0, "token_hash": "7456c856f3efee0b", "pcie": 13.3, "expert_slots": 953, "free_vram_mib": 808, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+local-strata copy begin 1425 tokens
+{"arm": "local-strata", "case": "copy", "prompt": 1425, "new": 1425, "reused": 0, "out": 256, "finish": "length", "first_s": 6.59225, "wall_s": 10.04151, "prefill_ms": 6549.7, "decode_ms": 3482.5, "prefill_tps": 217.56721681909096, "decode_tps": 73.51040918880115, "accepted": 211, "offered": 223, "expert_file_reads": 9665, "chunk": 1280, "quality_n": 2, "quality_passed": 2, "token_hash": "f71ceb0735434383", "pcie": 13.3, "expert_slots": 953, "free_vram_mib": 808, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+local-strata quality begin 43 tokens
+{"arm": "local-strata", "case": "quality", "prompt": 43, "new": 43, "reused": 0, "out": 48, "finish": "length", "first_s": 0.84256, "wall_s": 1.96209, "prefill_ms": 796.7, "decode_ms": 1156.2, "prefill_tps": 53.97263712815363, "decode_tps": 41.51530877010897, "accepted": 35, "offered": 43, "expert_file_reads": 2554, "chunk": 0, "quality_n": 1, "quality_passed": 1, "token_hash": "2544a9cb7bc85789", "pcie": 13.3, "expert_slots": 953, "free_vram_mib": 808, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+local-strata 32768 begin 31716 tokens
+local-strata 32768 PP 28160 31716 45399 620.3
+{"arm": "local-strata", "case": "32768", "prompt": 31716, "new": 31716, "reused": 0, "out": 256, "finish": "length", "first_s": 51.92081, "wall_s": 60.2931, "prefill_ms": 51733.5, "decode_ms": 8407.6, "prefill_tps": 613.0650352286236, "decode_tps": 30.448641705123933, "accepted": 111, "offered": 159, "expert_file_reads": 13300, "chunk": 1280, "quality_n": 3, "quality_passed": 3, "token_hash": "2ff632411a02a790", "pcie": 13.3, "expert_slots": 953, "free_vram_mib": 808, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+local-strata 524288 begin 522900 tokens
+local-strata 524288 PP 28160 522900 44795 628.6
+local-strata 524288 PP 58880 522900 91184 645.7
+local-strata 524288 PP 85760 522900 138138 620.8
+local-strata 524288 PP 110080 522900 184998 595.0
+local-strata 524288 PP 133120 522900 230967 576.4
+local-strata 524288 PP 154880 522900 277488 558.1
+local-strata 524288 PP 176640 522900 324708 544.0
+local-strata 524288 PP 198400 522900 369723 536.6
+local-strata 524288 PP 225280 522900 416262 541.2
+local-strata 524288 PP 249600 522900 463517 538.5
+local-strata 524288 PP 273920 522900 510779 536.3
+local-strata 524288 PP 296960 522900 556679 533.4
+local-strata 524288 PP 321280 522900 603125 532.7
+local-strata 524288 PP 340480 522900 649482 524.2
+local-strata 524288 PP 359680 522900 695968 516.8
+local-strata 524288 PP 380160 522900 743923 511.0
+local-strata 524288 PP 399360 522900 791821 504.4
+local-strata 524288 PP 418560 522900 838353 499.3
+local-strata 524288 PP 437760 522900 883549 495.5
+local-strata 524288 PP 456960 522900 929389 491.7
+local-strata 524288 PP 476160 522900 975297 488.2
+local-strata 524288 PP 495360 522900 1021033 485.2
+local-strata 524288 PP 514560 522900 1066963 482.3
+{"arm": "local-strata", "case": "524288", "prompt": 522900, "new": 522900, "reused": 0, "out": 256, "finish": "length", "first_s": 1093.05522, "wall_s": 1108.15322, "prefill_ms": 1092033.2, "decode_ms": 15160.7, "prefill_tps": 478.8315959624671, "decode_tps": 16.885763849954156, "accepted": 127, "offered": 181, "expert_file_reads": 12011, "chunk": 1280, "quality_n": 3, "quality_passed": 3, "token_hash": "80a9d1fa086c0916", "pcie": 13.3, "expert_slots": 953, "free_vram_mib": 808, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+local-strata 524288-followup begin 522913 tokens
+{"arm": "local-strata", "case": "524288-followup", "prompt": 522913, "new": 14753, "reused": 508160, "out": 256, "finish": "length", "first_s": 42.83757, "wall_s": 52.18746, "prefill_ms": 41760.6, "decode_ms": 9403.3, "prefill_tps": 353.275575542497, "decode_tps": 27.22448502121596, "accepted": 140, "offered": 203, "expert_file_reads": 12298, "chunk": 1280, "quality_n": 3, "quality_passed": 3, "token_hash": "335b19980290fcd4", "pcie": 13.3, "expert_slots": 953, "free_vram_mib": 808, "resident_kv_cells": 20480, "draft_vram_mib": 242}

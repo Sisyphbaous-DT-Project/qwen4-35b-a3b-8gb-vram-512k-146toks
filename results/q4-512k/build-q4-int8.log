@@ -1,0 +1,35 @@
+Compiling src/prefill/moe_fused_iq.cu
+@STRATA_ROOT@/engine/src/prefill/moe_fused_iq.cu(3668): warning #550-D: variable "strata::prefill::fused::g_dm16_want" was set but never used
+  static thread_local bool g_dm16_want = false, g_dm16_used = false;
+                           ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+@STRATA_ROOT@/engine/src/prefill/moe_fused_iq.cu(3107): warning #177-D: function "strata::prefill::fused::<unnamed>::f16_gu" was declared but never referenced
+  bool f16_gu(int t) {
+       ^
+
+@STRATA_ROOT@/engine/src/prefill/moe_fused_iq.cu(3110): warning #177-D: function "strata::prefill::fused::<unnamed>::f16_d" was declared but never referenced
+  bool f16_d(int t) { return t == T_Q2_0 || t == T_IQ4_NL || t == T_Q8_0 || t == T_Q5_0; }
+       ^
+
+@STRATA_ROOT@/engine/src/prefill/moe_fused_iq.cu(3151): warning #177-D: function "strata::prefill::fused::<unnamed>::q8d_f16_default" was declared but never referenced
+  bool q8d_f16_default(const DevInfo& d) {
+       ^
+
+@STRATA_ROOT@/engine/src/prefill/moe_fused_iq.cu(3174): warning #177-D: function "strata::prefill::fused::<unnamed>::q50_on" was declared but never referenced
+  bool q50_on(const DevInfo& d) {
+       ^
+
+Compiling src/prefill/prefill.cpp
+@STRATA_ROOT@/engine/src/prefill/prefill.cpp: In lambda function:
+@STRATA_ROOT@/engine/src/prefill/prefill.cpp:8569:29: warning: unused variable ‘ssq’ [-Wunused-variable]
+ 8569 |         core::SessionState* ssq = ss_of((size_t) sb.seg);
+      |                             ^~~
+@STRATA_ROOT@/engine/src/prefill/prefill.cpp: In member function ‘bool strata::prefill::Prefill::lm_run(const std::vector<Seg>&, int, const std::vector<LmSub>*, std::string&)’:
+@STRATA_ROOT@/engine/src/prefill/prefill.cpp:8490:16: warning: unused variable ‘multi’ [-Wunused-variable]
+ 8490 |     const bool multi = segs.size() > 1;
+      |                ^~~~~
+Linking strata
+Compiling tests/cuda/prefill_fused_iq_test.cpp
+Linking prefill_fused_iq_test

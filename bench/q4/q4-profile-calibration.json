@@ -1,0 +1,21 @@
+[
+  {
+    "name": "expert-profile",
+    "exe": "@STRATA_ROOT@/build-q4lite/strata",
+    "env": {
+      "STRATA_PREFILL_LAYER_MAJOR": "1",
+      "STRATA_PREFILL_LM_R": "vram",
+      "STRATA_PREFILL_LM_TOKENS": "6144",
+      "STRATA_PREFILL_LM_MARGIN_MIB": "160",
+      "STRATA_PF_FUSED": "0"
+    },
+    "args": {
+      "--prefill": "2048",
+      "--expert-cache": "1050",
+      "--resident-budget-gib": "10.5",
+      "--adapt-every": "2",
+      "--adapt-swaps": "96",
+      "--expert-profile-save": "@MODEL_ROOT@/runtime/expert-profile-calibrated.bin"
+    }
+  }
+]

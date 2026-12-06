@@ -1,0 +1,35 @@
+win-hot-lazy-reuse: starting strata
+win-hot-lazy-reuse READY 524288 stop hold holdb {'pcie': 13.3, 'expert_slots': 1000, 'free_vram_mib': 661, 'resident_kv_cells': 20480, 'draft_vram_mib': 242}
+win-hot-lazy-reuse warmup begin 18 tokens
+{"arm": "win-hot-lazy-reuse", "case": "warmup", "prompt": 18, "new": 18, "reused": 0, "out": 48, "finish": "length", "first_s": 0.56499, "wall_s": 2.15048, "prefill_ms": 530.0, "decode_ms": 1612.7, "prefill_tps": 33.9622641509434, "decode_tps": 29.763750232529297, "accepted": 20, "offered": 37, "expert_file_reads": 192, "chunk": 0, "quality_n": 0, "quality_passed": 0, "token_hash": "082dec7b54dd4189", "pcie": 13.3, "expert_slots": 1000, "free_vram_mib": 661, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+win-hot-lazy-reuse 32768 begin 31716 tokens
+{"arm": "win-hot-lazy-reuse", "case": "32768", "prompt": 31716, "new": 31716, "reused": 0, "out": 256, "finish": "length", "first_s": 28.88138, "wall_s": 35.06165, "prefill_ms": 28757.0, "decode_ms": 6202.7, "prefill_tps": 1102.8966860242724, "decode_tps": 41.27234913827849, "accepted": 135, "offered": 173, "expert_file_reads": 3659, "chunk": 2048, "quality_n": 3, "quality_passed": 3, "token_hash": "752f014753dac7c8", "pcie": 13.3, "expert_slots": 1000, "free_vram_mib": 661, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+win-hot-lazy-reuse 65536 begin 64067 tokens
+win-hot-lazy-reuse 65536 PP 57344 64067 47589 1205.0
+{"arm": "win-hot-lazy-reuse", "case": "65536", "prompt": 64067, "new": 64067, "reused": 0, "out": 256, "finish": "length", "first_s": 51.89634, "wall_s": 58.03727, "prefill_ms": 51758.4, "decode_ms": 6168.0, "prefill_tps": 1237.8087421558625, "decode_tps": 41.50453955901427, "accepted": 122, "offered": 166, "expert_file_reads": 3363, "chunk": 2048, "quality_n": 3, "quality_passed": 3, "token_hash": "17292d9e4dc46922", "pcie": 13.3, "expert_slots": 1000, "free_vram_mib": 661, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+win-hot-lazy-reuse 131072 begin 130219 tokens
+win-hot-lazy-reuse 131072 PP 51200 130219 45092 1135.5
+win-hot-lazy-reuse 131072 PP 106496 130219 93439 1139.7
+{"arm": "win-hot-lazy-reuse", "case": "131072", "prompt": 130219, "new": 130219, "reused": 0, "out": 256, "finish": "length", "first_s": 115.56007, "wall_s": 122.36111, "prefill_ms": 115285.8, "decode_ms": 6826.4, "prefill_tps": 1129.5319978696423, "decode_tps": 37.5014649009727, "accepted": 109, "offered": 166, "expert_file_reads": 3761, "chunk": 2048, "quality_n": 3, "quality_passed": 3, "token_hash": "3b0163a96b5ca3c4", "pcie": 13.3, "expert_slots": 1000, "free_vram_mib": 661, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+win-hot-lazy-reuse 262144 begin 261004 tokens
+win-hot-lazy-reuse 262144 PP 51200 261004 45327 1129.6
+win-hot-lazy-reuse 262144 PP 106496 261004 93848 1134.8
+win-hot-lazy-reuse 262144 PP 155648 261004 139183 1118.3
+win-hot-lazy-reuse 262144 PP 204800 261004 187121 1094.5
+win-hot-lazy-reuse 262144 PP 253952 261004 238437 1065.1
+{"arm": "win-hot-lazy-reuse", "case": "262144", "prompt": 261004, "new": 261004, "reused": 0, "out": 256, "finish": "length", "first_s": 245.00068, "wall_s": 252.42183, "prefill_ms": 244574.9, "decode_ms": 7458.7, "prefill_tps": 1067.1741049469917, "decode_tps": 34.322334991352385, "accepted": 114, "offered": 180, "expert_file_reads": 3979, "chunk": 2048, "quality_n": 3, "quality_passed": 3, "token_hash": "3b992c9ee8fc96bc", "pcie": 13.3, "expert_slots": 1000, "free_vram_mib": 661, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+win-hot-lazy-reuse 524288 begin 522900 tokens
+win-hot-lazy-reuse 524288 PP 51200 522900 45928 1114.8
+win-hot-lazy-reuse 524288 PP 106496 522900 94529 1126.6
+win-hot-lazy-reuse 524288 PP 155648 522900 141114 1103.0
+win-hot-lazy-reuse 524288 PP 204800 522900 189361 1081.5
+win-hot-lazy-reuse 524288 PP 253952 522900 239946 1058.4
+win-hot-lazy-reuse 524288 PP 296960 522900 287671 1032.3
+win-hot-lazy-reuse 524288 PP 339968 522900 336593 1010.0
+win-hot-lazy-reuse 524288 PP 382976 522900 388144 986.7
+win-hot-lazy-reuse 524288 PP 419840 522900 433313 968.9
+win-hot-lazy-reuse 524288 PP 456704 522900 480409 950.7
+win-hot-lazy-reuse 524288 PP 493568 522900 527870 935.0
+{"arm": "win-hot-lazy-reuse", "case": "524288", "prompt": 522900, "new": 522900, "reused": 0, "out": 256, "finish": "length", "first_s": 569.28637, "wall_s": 577.90504, "prefill_ms": 568351.8, "decode_ms": 8668.2, "prefill_tps": 920.0287568368745, "decode_tps": 29.533236427401302, "accepted": 135, "offered": 188, "expert_file_reads": 3987, "chunk": 2048, "quality_n": 3, "quality_passed": 3, "token_hash": "9c13cab357b62b98", "pcie": 13.3, "expert_slots": 1000, "free_vram_mib": 661, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+win-hot-lazy-reuse 524288-followup begin 522913 tokens
+{"arm": "win-hot-lazy-reuse", "case": "524288-followup", "prompt": 522913, "new": 12961, "reused": 509952, "out": 256, "finish": "length", "first_s": 23.97582, "wall_s": 32.21538, "prefill_ms": 23219.8, "decode_ms": 8271.5, "prefill_tps": 558.1874090216108, "decode_tps": 30.949646376110742, "accepted": 135, "offered": 191, "expert_file_reads": 3747, "chunk": 2048, "quality_n": 3, "quality_passed": 3, "token_hash": "ecaa7898b9dce870", "pcie": 13.3, "expert_slots": 1000, "free_vram_mib": 661, "resident_kv_cells": 20480, "draft_vram_mib": 242}

@@ -1,0 +1,27 @@
+[
+  {
+    "name": "win-hot-lazy-reuse",
+    "exe": "@STRATA_ROOT@/build-q4lite/strata",
+    "env": {
+      "STRATA_PREFILL_LAYER_MAJOR": "1",
+      "STRATA_PREFILL_LM_R": "vram",
+      "STRATA_PREFILL_LM_TOKENS": "6144",
+      "STRATA_PREFILL_LM_MARGIN_MIB": "112",
+      "STRATA_PF_FUSED": "0",
+      "STRATA_RESIDENT_PIN": "0",
+      "STRATA_PF_HC_REGION": "1",
+      "STRATA_EMB_REUSE_ACCOUNT": "1",
+      "STRATA_QSA_STAGE_REUSE": "1"
+    },
+    "args": {
+      "--prefill": "2048",
+      "--expert-cache": "1000",
+      "--resident-budget-gib": "10.5",
+      "--expert-profile": "@MODEL_ROOT@/expert-profile-iq4.bin",
+      "--adapt-every": "12",
+      "--adapt-swaps": "64",
+      "--adapt-decay": "0.90",
+      "--kv-resident": "20480"
+    }
+  }
+]

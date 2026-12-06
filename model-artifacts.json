@@ -49,6 +49,26 @@
       "sha256": "5998c27230a728413d0011a3f9522ea9f856b1ccd8d7f078c4a3335b62ff008b"
     }
   ],
+  "q4_artifacts": [
+    {
+      "name": "Qwen4 UD-IQ4_XS shard 1",
+      "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+      "path": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+      "size_bytes": 20516282464,
+      "sha256": "513d029c8c267ee07c9d6742dd9958629bb73d4046604524ce3a6734b813120c"
+    },
+    {
+      "name": "Qwen4 IQ4_NL Engram shard 2",
+      "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+      "path": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+      "size_bytes": 11520258240,
+      "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+    }
+  ],
+  "q4_routing_profiles": {
+    "expert-profile-iq4.bin": "719c1f94a24abb31675fc58e7212624dfa2b0334be3c1b82a2c101a2b35b78c5",
+    "expert-profile-baseline.bin": "2d2b771dcf90d3a9d56b0ebb4180717eade94adbf4392308dfe90782040a292c"
+  },
   "mtp_q2_slim_runtime": {
     "dense.bin": {
       "size_bytes": 67713024,

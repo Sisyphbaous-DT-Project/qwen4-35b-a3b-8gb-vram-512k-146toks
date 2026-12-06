@@ -1,0 +1,24 @@
+stock-kv: starting strata
+stock-kv READY 524288 stop hold holdb {'pcie': 13.4, 'expert_slots': 1450, 'free_vram_mib': 194, 'resident_kv_cells': 20480, 'draft_vram_mib': 242}
+stock-kv warmup begin 18 tokens
+{"arm": "stock-kv", "case": "warmup", "prompt": 18, "new": 18, "reused": 0, "out": 48, "finish": "length", "first_s": 0.85087, "wall_s": 3.00625, "prefill_ms": 789.4, "decode_ms": 2184.9, "prefill_tps": 22.802128198631873, "decode_tps": 21.96896883152547, "accepted": 21, "offered": 42, "expert_file_reads": 3351, "chunk": 0, "quality_n": 0, "quality_passed": 0, "token_hash": "f25a4ff24d71e7d1", "pcie": 13.4, "expert_slots": 1450, "free_vram_mib": 194, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+stock-kv 65536 begin 64067 tokens
+stock-kv 65536 PP 30720 64067 46425 661.7
+stock-kv 65536 PP 64066 64067 92851 690.0
+{"arm": "stock-kv", "case": "65536", "prompt": 64067, "new": 64067, "reused": 0, "out": 256, "finish": "length", "first_s": 92.91898, "wall_s": 101.53321, "prefill_ms": 92851.1, "decode_ms": 8658.5, "prefill_tps": 689.9972105877043, "decode_tps": 29.566322111220188, "accepted": 114, "offered": 147, "expert_file_reads": 9589, "chunk": 2048, "quality_n": 3, "quality_passed": 3, "token_hash": "a656c09c51dbca58", "pcie": 13.4, "expert_slots": 1450, "free_vram_mib": 194, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+reuse-kv: starting strata
+reuse-kv READY 524288 stop hold holdb {'pcie': 13.4, 'expert_slots': 1450, 'free_vram_mib': 198, 'resident_kv_cells': 20480, 'draft_vram_mib': 242}
+reuse-kv warmup begin 18 tokens
+{"arm": "reuse-kv", "case": "warmup", "prompt": 18, "new": 18, "reused": 0, "out": 48, "finish": "length", "first_s": 0.86483, "wall_s": 3.05892, "prefill_ms": 796.9, "decode_ms": 2222.6, "prefill_tps": 22.587526665830094, "decode_tps": 21.5963286241339, "accepted": 18, "offered": 41, "expert_file_reads": 3437, "chunk": 0, "quality_n": 0, "quality_passed": 0, "token_hash": "63c7e95ed700d304", "pcie": 13.4, "expert_slots": 1450, "free_vram_mib": 198, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+reuse-kv 65536 begin 64067 tokens
+reuse-kv 65536 PP 30720 64067 47089 652.4
+reuse-kv 65536 PP 64066 64067 93332 686.4
+{"arm": "reuse-kv", "case": "65536", "prompt": 64067, "new": 64067, "reused": 0, "out": 256, "finish": "length", "first_s": 93.81289, "wall_s": 101.50333, "prefill_ms": 93331.8, "decode_ms": 7740.6, "prefill_tps": 686.4434201419023, "decode_tps": 33.072371650776425, "accepted": 117, "offered": 152, "expert_file_reads": 10952, "chunk": 2048, "quality_n": 3, "quality_passed": 3, "token_hash": "334ce0038e5d5715", "pcie": 13.4, "expert_slots": 1450, "free_vram_mib": 198, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+reuse-kv-fused: starting strata
+reuse-kv-fused READY 524288 stop hold holdb {'pcie': 13.4, 'expert_slots': 1450, 'free_vram_mib': 198, 'resident_kv_cells': 20480, 'draft_vram_mib': 242}
+reuse-kv-fused warmup begin 18 tokens
+{"arm": "reuse-kv-fused", "case": "warmup", "prompt": 18, "new": 18, "reused": 0, "out": 48, "finish": "length", "first_s": 0.89539, "wall_s": 3.11186, "prefill_ms": 824.2, "decode_ms": 2247.0, "prefill_tps": 21.839359378791553, "decode_tps": 21.36181575433912, "accepted": 21, "offered": 42, "expert_file_reads": 3351, "chunk": 0, "quality_n": 0, "quality_passed": 0, "token_hash": "f25a4ff24d71e7d1", "pcie": 13.4, "expert_slots": 1450, "free_vram_mib": 198, "resident_kv_cells": 20480, "draft_vram_mib": 242}
+reuse-kv-fused 65536 begin 64067 tokens
+reuse-kv-fused 65536 PP 26624 64067 46110 577.4
+reuse-kv-fused 65536 PP 59392 64067 93343 636.3
+{"arm": "reuse-kv-fused", "case": "65536", "prompt": 64067, "new": 64067, "reused": 0, "out": 256, "finish": "length", "first_s": 103.25217, "wall_s": 113.56682, "prefill_ms": 103094.1, "decode_ms": 10393.2, "prefill_tps": 621.4419641861173, "decode_tps": 24.631489820267095, "accepted": 116, "offered": 158, "expert_file_reads": 10993, "chunk": 2048, "quality_n": 3, "quality_passed": 3, "token_hash": "11c4193bf25f3b4a", "pcie": 13.4, "expert_slots": 1450, "free_vram_mib": 198, "resident_kv_cells": 20480, "draft_vram_mib": 242}

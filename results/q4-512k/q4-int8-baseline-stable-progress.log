@@ -1,0 +1,2 @@
+original-stable-start: starting strata
+q4-int8-baseline-stable-original-stable-start: RuntimeError: Engine stdout closed

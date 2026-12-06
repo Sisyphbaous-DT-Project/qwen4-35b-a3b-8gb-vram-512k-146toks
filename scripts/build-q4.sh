@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+strata=${STRATA_ROOT:?请设置 STRATA_ROOT}
+patch="$repo/patches/qwen4-iq4-512k.patch"
+
+if git -C "$strata" apply --check "$patch"; then
+  if [[ ${1:-} == --with-baseline ]]; then
+    STRATA_BUILD_DIR="$strata/build-q4lite-original" bash "$repo/scripts/build-strata.sh"
+  fi
+  git -C "$strata" apply "$patch"
+elif git -C "$strata" apply -R --check "$patch"; then
+  if [[ ${1:-} == --with-baseline && ! -x "$strata/build-q4lite-original/strata" ]]; then
+    printf '%s\n' '请从已应用前三项适配和 512K 优化补丁的源码构建原档。' >&2
+    exit 1
+  fi
+else
+  printf '%s\n' '请检查 Strata 基线与补丁顺序。' >&2
+  exit 1
+fi
+
+bash "$repo/scripts/build-strata.sh" strata prefill_fused_iq_test
