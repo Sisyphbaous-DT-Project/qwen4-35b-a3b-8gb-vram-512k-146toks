@@ -1,0 +1,217 @@
+{
+  "16": {
+    "input_tokens": 15413,
+    "finished_runs": [
+      1,
+      1
+    ],
+    "ttft_s": [
+      43.88631551700007,
+      19.431876819000024
+    ],
+    "prefill_tps": [
+      359.0380305903291,
+      799.6617274727098
+    ],
+    "decode_tps": [
+      37.32880332751286,
+      46.21418287999206
+    ],
+    "wall_s": [
+      70.55426769900009,
+      41.517724610000016
+    ],
+    "retrieval_correct": 6,
+    "retrieval_total": 6,
+    "pcie_gbs": [
+      [
+        13.3
+      ],
+      [
+        13.4
+      ]
+    ],
+    "ttft_s_improvement_pct": 55.722241454804355,
+    "prefill_tps_improvement_pct": 122.72340513842192,
+    "decode_tps_improvement_pct": 23.803012045474038
+  },
+  "32": {
+    "input_tokens": 31729,
+    "finished_runs": [
+      1,
+      1
+    ],
+    "ttft_s": [
+      28.88138,
+      19.534680116000004
+    ],
+    "prefill_tps": [
+      1102.8966860242724,
+      1629.0914692064796
+    ],
+    "decode_tps": [
+      41.27234913827849,
+      51.487040249390354
+    ],
+    "wall_s": [
+      52.05562417700003,
+      39.396062308999944
+    ],
+    "retrieval_correct": 6,
+    "retrieval_total": 6,
+    "pcie_gbs": [
+      [
+        13.3
+      ],
+      [
+        13.4
+      ]
+    ],
+    "ttft_s_improvement_pct": 32.36237286445453,
+    "prefill_tps_improvement_pct": 47.71025154486925,
+    "decode_tps_improvement_pct": 24.749478341755292
+  },
+  "64": {
+    "input_tokens": 64080,
+    "finished_runs": [
+      1,
+      1
+    ],
+    "ttft_s": [
+      51.89634,
+      39.097278344000074
+    ],
+    "prefill_tps": [
+      1237.8087421558625,
+      1647.9616504305068
+    ],
+    "decode_tps": [
+      41.50453955901427,
+      50.13905754240275
+    ],
+    "wall_s": [
+      100.87527488399996,
+      59.503611385
+    ],
+    "retrieval_correct": 6,
+    "retrieval_total": 6,
+    "pcie_gbs": [
+      [
+        13.3
+      ],
+      [
+        13.4
+      ]
+    ],
+    "ttft_s_improvement_pct": 24.662744339966803,
+    "prefill_tps_improvement_pct": 33.13540245000133,
+    "decode_tps_improvement_pct": 20.80379176622662
+  },
+  "128": {
+    "input_tokens": 130232,
+    "finished_runs": [
+      1,
+      1
+    ],
+    "ttft_s": [
+      115.56007,
+      83.98994670399998
+    ],
+    "prefill_tps": [
+      1129.5319978696423,
+      1551.8108352219783
+    ],
+    "decode_tps": [
+      37.5014649009727,
+      44.9734287847512
+    ],
+    "wall_s": [
+      195.320288871,
+      106.73456019099967
+    ],
+    "retrieval_correct": 6,
+    "retrieval_total": 6,
+    "pcie_gbs": [
+      [
+        13.3
+      ],
+      [
+        13.3
+      ]
+    ],
+    "ttft_s_improvement_pct": 27.319231717322445,
+    "prefill_tps_improvement_pct": 37.38529215186259,
+    "decode_tps_improvement_pct": 19.924458693838098
+  },
+  "256": {
+    "input_tokens": 261017,
+    "finished_runs": [
+      1,
+      2
+    ],
+    "ttft_s": [
+      245.00068,
+      187.4802164549999
+    ],
+    "prefill_tps": [
+      1067.1741049469917,
+      1396.2908239138
+    ],
+    "decode_tps": [
+      34.322334991352385,
+      36.38801830245859
+    ],
+    "wall_s": [
+      255.270812514,
+      215.95897741149997
+    ],
+    "retrieval_correct": 9,
+    "retrieval_total": 9,
+    "pcie_gbs": [
+      [
+        13.3
+      ],
+      [
+        13.3,
+        13.3
+      ]
+    ],
+    "ttft_s_improvement_pct": 23.47767505992232,
+    "prefill_tps_improvement_pct": 30.840021083828304,
+    "decode_tps_improvement_pct": 6.018481293964006
+  },
+  "512": {
+    "input_tokens": 522913,
+    "finished_runs": [
+      0,
+      1
+    ],
+    "ttft_s": [
+      569.28637,
+      471.11802470099974
+    ],
+    "prefill_tps": [
+      920.0287568368745,
+      1111.9503515559795
+    ],
+    "decode_tps": [
+      29.533236427401302,
+      30.58843912333056
+    ],
+    "wall_s": [
+      null,
+      504.51696839199985
+    ],
+    "retrieval_correct": 3,
+    "retrieval_total": 3,
+    "pcie_gbs": [
+      [],
+      [
+        13.3
+      ]
+    ],
+    "ttft_s_improvement_pct": 17.244106037353447,
+    "prefill_tps_improvement_pct": 20.860390862014498,
+    "decode_tps_improvement_pct": 3.572932815958585
+  }
+}

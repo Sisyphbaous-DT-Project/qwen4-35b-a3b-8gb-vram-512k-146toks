@@ -1,0 +1,42 @@
+{
+  "32": {
+    "ttft_s": 28.88138,
+    "prefill_tps": 1102.8966860242724,
+    "decode_tps": 41.27234913827849,
+    "input_tokens": 31716,
+    "output_tokens": 256,
+    "source": "results/q4-512k/q4-int8-final-win-hot-lazy-reuse.jsonl"
+  },
+  "64": {
+    "ttft_s": 51.89634,
+    "prefill_tps": 1237.8087421558625,
+    "decode_tps": 41.50453955901427,
+    "input_tokens": 64067,
+    "output_tokens": 256,
+    "source": "results/q4-512k/q4-int8-final-win-hot-lazy-reuse.jsonl"
+  },
+  "128": {
+    "ttft_s": 115.56007,
+    "prefill_tps": 1129.5319978696423,
+    "decode_tps": 37.5014649009727,
+    "input_tokens": 130219,
+    "output_tokens": 256,
+    "source": "results/q4-512k/q4-int8-final-win-hot-lazy-reuse.jsonl"
+  },
+  "256": {
+    "ttft_s": 245.00068,
+    "prefill_tps": 1067.1741049469917,
+    "decode_tps": 34.322334991352385,
+    "input_tokens": 261004,
+    "output_tokens": 256,
+    "source": "results/q4-512k/q4-int8-final-win-hot-lazy-reuse.jsonl"
+  },
+  "512": {
+    "ttft_s": 569.28637,
+    "prefill_tps": 920.0287568368745,
+    "decode_tps": 29.533236427401302,
+    "input_tokens": 522900,
+    "output_tokens": 256,
+    "source": "results/q4-512k/q4-int8-final-win-hot-lazy-reuse.jsonl"
+  }
+}
