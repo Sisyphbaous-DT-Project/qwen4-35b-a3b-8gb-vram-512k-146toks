@@ -19,4 +19,12 @@ else
   exit 1
 fi
 
+affinity_patch="$repo/patches/qwen4-stager-cpus.patch"
+if git -C "$strata" apply --check "$affinity_patch"; then
+  git -C "$strata" apply "$affinity_patch"
+elif ! git -C "$strata" apply -R --check "$affinity_patch"; then
+  printf '%s\n' '请检查专家准备线程绑核补丁。' >&2
+  exit 1
+fi
+
 bash "$repo/scripts/build-strata.sh" strata prefill_fused_iq_test

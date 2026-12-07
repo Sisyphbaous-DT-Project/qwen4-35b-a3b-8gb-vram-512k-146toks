@@ -8,3 +8,5 @@
 - Qwen4 主模型和 Unsloth GGUF 标注 Apache-2.0。下载脚本从各自的原仓库获取主权重、Engram、RadixArk DFlash2 checkpoint 和 MTP 权重。准备脚本在本地生成草稿包，制品清单记录完整文件指纹。 [Unsloth GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) · [RadixArk DFlash2](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2) · [模型制品清单](model-artifacts.json)
 - 双 Q4 配方包含 Unsloth UD-IQ4_XS 审查版和 SC117 UD-IQ4_XS abliterated 版；两个模型来源均标注 Apache-2.0。SC117 视觉投影器与文件指纹写入 [模型制品清单](model-artifacts.json)。[SC117 模型来源](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF)
 - 跨块续驻实现、逐请求记录、传输载荷统计和 CUDA 字节校验见 [实验复现包](results/cross-chunk-kv-residency/README.md)。
+
+- 专家准备线程的 Linux 专用绑核实现见 [绑核补丁](patches/qwen4-stager-cpus.patch)，配置、测试数据和复现步骤见 [四核备料](results/daily-cpu-affinity/README.md)。

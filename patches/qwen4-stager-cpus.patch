@@ -1,0 +1,76 @@
+diff --git a/engine/include/strata/platform/aux_cpus.hpp b/engine/include/strata/platform/aux_cpus.hpp
+--- a/engine/include/strata/platform/aux_cpus.hpp
++++ b/engine/include/strata/platform/aux_cpus.hpp
+@@ -372,6 +372,21 @@
+     return out;
+ }
+ 
++// 专用线程组沿用启动时的 CPU 范围，不与主线程共用物理核或占用专家计算池的逻辑 CPU。
++inline bool valid_stager_cpus(const std::vector<int>& cpus) {
++    detail::State& s = detail::state();
++    std::lock_guard<std::mutex> lk(s.mu);
++    const auto topology = read_topology(s.allowed);
++    if (restrict_list(cpus, topology, s.host_cpu, s.workers) != cpus) return false;
++    const auto host = std::find_if(topology.begin(), topology.end(), [&](const LogicalCpu& c) { return c.cpu == s.host_cpu; });
++    if (host == topology.end() || host->pkg < 0 || host->core < 0) return false;
++    for (const auto& c : topology) {
++        if (std::find(cpus.begin(), cpus.end(), c.cpu) == cpus.end()) continue;
++        if (c.pkg < 0 || c.core < 0 || (c.pkg == host->pkg && c.core == host->core)) return false;
++    }
++    return true;
++}
++
+ /// Works the plan out once the pool exists: `host_cpu` is the CPU the host thread is pinned to (-1: unknown) and
+ /// `worker_cpus` the CPUs of the pool's workers.  With the start-up setting on, the placement starts now.  Returns one
+ /// line for the log.
+diff --git a/engine/src/prefill/prefill.cpp b/engine/src/prefill/prefill.cpp
+--- a/engine/src/prefill/prefill.cpp
++++ b/engine/src/prefill/prefill.cpp
+@@ -1170,14 +1170,45 @@
+             if (cudaEventCreateWithFlags(&dma_done[i], stager_sleep() ? (cudaEventDisableTiming | cudaEventBlockingSync)
+                                                                       : cudaEventDisableTiming) != cudaSuccess) return false;
+         }
++#if defined(__linux__)
++        // 仅移动权重准备线程；主线程、专家计算池和 CUDA 辅助线程保留原设置。
++        std::vector<int> stager_cpus;
++        if (const char* value = std::getenv("STRATA_STAGER_CPUS"); value && *value) {
++            if (!strata::aux_cpus::parse_cpu_list(value, stager_cpus) ||
++                !strata::aux_cpus::valid_stager_cpus(stager_cpus)) {
++                std::fprintf(stderr, "strata prefill: STRATA_STAGER_CPUS=%s is unavailable; using default placement\n", value);
++                stager_cpus.clear();
++            }
++        }
++#endif
+         cudaGetDevice(&device);
+         for (int t = 0; t < nthreads; ++t)
+-            threads.emplace_back([this] {
++            threads.emplace_back([this
++#if defined(__linux__)
++                                   , stager_cpus, t
++#endif
++                                  ] {
+                 // --aux-cpus: the copy threads go to the spare CPUs with the other helpers; STRATA_AUX_STAGER=0 leaves them where
+                 // they were created (a small spare set would then hold all of them: it limits the copy rate of a long read)
+                 strata::platform::name_this_thread("strata-stage");
+                 static const bool keep = [] { const char* v = std::getenv("STRATA_AUX_STAGER"); return v != nullptr && std::atoi(v) == 0; }();
+-                if (keep) strata::aux_cpus::note_owned_thread();
++                bool placed = false;
++#if defined(__linux__)
++                if (!stager_cpus.empty()) {
++                    cpu_set_t mask;
++                    CPU_ZERO(&mask);
++                    for (int cpu : stager_cpus) CPU_SET(cpu, &mask);
++                    placed = sched_setaffinity(0, sizeof mask, &mask) == 0;
++                    if (placed && t == 0) {
++                        std::string cpus;
++                        for (int cpu : stager_cpus) cpus += (cpus.empty() ? "" : ",") + std::to_string(cpu);
++                        std::fprintf(stderr, "strata prefill: expert staging threads on CPUs %s\n", cpus.c_str());
++                    } else if (!placed) {
++                        std::fprintf(stderr, "strata prefill: cannot set expert staging CPU affinity; using default placement\n");
++                    }
++                }
++#endif
++                if (placed || keep) strata::aux_cpus::note_owned_thread();
+                 else strata::aux_cpus::pin_current_thread();
+                 work();
+             });

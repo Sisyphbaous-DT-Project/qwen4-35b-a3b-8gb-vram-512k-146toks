@@ -52,7 +52,7 @@ def short_cases(tokenizer):
         yield name, encode_chat(tokenizer, text), budget, expected
 
 
-def long_cases(tokenizer, caps, seed, followup):
+def long_cases(tokenizer, caps, seed, followup, *, guide_words=500):
     words = (
         "amber willow sleet stream copper valley harbor velvet dawn moss pine plum cloud "
         "frosty meadow canyon tide rusty lake quartz ember silver blue leaf cedar orbit"
@@ -83,10 +83,13 @@ def long_cases(tokenizer, caps, seed, followup):
             estimated += len(tokenizer.encode(fragment))
         if marker != len(positions):
             raise ValueError(f"Some retrieval markers were not inserted for {cap}")
+        guide = ("a 500-word operations guide to importing" if guide_words == 500 else
+                 f"a detailed guide of at least {guide_words:,} words in numbered sections, starting with an "
+                 "overview of importing")
         question = (
             f"\n\nOn the first line of your response list all three verification codes for "
-            f"{', '.join(labels)}, in labeled order. Use the exact spelling above. Then write a 500-word "
-            "operations guide to importing sensor records into a database. Cover schema validation, duplicate "
+            f"{', '.join(labels)}, in labeled order. Use the exact spelling above. Then write {guide} "
+            "sensor records into a database. Cover schema validation, duplicate "
             "keys, transactions, observability and test cases. Include worked examples and complete paragraphs."
         )
         prompt = "".join(segments) + question

@@ -62,7 +62,8 @@
     "STRATA_RESIDENT_PIN": "0",
     "STRATA_PF_HC_REGION": "1",
     "STRATA_EMB_REUSE_ACCOUNT": "1",
-    "STRATA_QSA_STAGE_REUSE": "1"
+    "STRATA_QSA_STAGE_REUSE": "1",
+    "STRATA_STAGER_CPUS": "3,7,9,13"
   },
   "tokenizer": "@MODEL_ROOT@/q4-sc117/pack-iq4-xs-40/tokenizer",
   "drafting": "dflash2",
