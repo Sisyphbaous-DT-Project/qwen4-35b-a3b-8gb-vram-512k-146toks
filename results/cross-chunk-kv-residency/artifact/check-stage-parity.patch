@@ -1,0 +1,102 @@
+--- a/engine/src/prefill/kv_host_dma_parity.cpp
++++ b/engine/src/prefill/kv_host_dma_parity.cpp
+@@ -1,15 +1,6 @@
+-// src/prefill/kv_host_dma_parity.cpp - the prompt path's K/V append under KV streaming, both ways (GPU, synthetic, no model):
+-//   (a) the append kernel writes the host copy itself (STRATA_KV_HOST_DMA=0),
+-//   (b) the append writes the staging pool and the VRAM slots only, then kv_unstage_to_host copies the chunk's blocks
+-//       from the staging pool to the host copy by DMA on the same stream (the CUDA default, core/kv_host_dma.hpp).
+-// Per format (fp16, int8 + scales, q4_0) a 4,048-cell context is appended in four chunks whose starts are not block
+-// aligned (0, 999, 1000, 3045; one chunk of a single cell), each chunk staged from the host copy first as the prompt
+-// path does. After every chunk, before any host-side wait on the append's stream, a reader on ANOTHER stream that waits
+-// for an event recorded right after the append reads the host copy back; then the host copies, the read-backs and the
+-// VRAM slot pools of (a) and (b) must be byte-equal over every cell written so far. The staging pools start as junk,
+-// the host copies as zeros, so a block that was not copied, or a copy that ran before its append, shows up.
+-//
+-//   kv_host_dma_parity [--device N]     exit 0: every case equal; 1: a difference; 77: no GPU
++// 跨块续驻的设备侧逐字节对照，使用 Strata 原有的 CUDA 测试夹具。
++// 两组共用同样的 INT8 K/V 写入方式，分别逐块暂存历史或连续保留历史。
++// 合批边界故意覆盖复用组暂存区，再与逐块暂存组核对所有已写位置。
+ #include "strata/kernels/kv_q4.hpp"
+ #include "strata/kernels/kv_q8.hpp"
+ #include "strata/kernels/kv_stream.hpp"
+@@ -122,6 +113,7 @@
+     float *dK = nullptr, *dV = nullptr;
+     if (!ck(cudaMalloc(&dK, (size_t) 2045 * nkv * hd * 4), "K") || !ck(cudaMalloc(&dV, (size_t) 2045 * nkv * hd * 4), "V")) return 2;
+     int bad = 0;
++    unsigned long compared = 0;
+     for (const auto& c : chunks) {
+         const int64_t p0 = c[0], T = c[1], end = p0 + T;
+         std::vector<float> K((size_t) (T * nkv * hd)), V(K.size());
+@@ -133,16 +125,21 @@
+         if (!ck(cudaDeviceSynchronize(), "uploads")) return 2;
+         for (int w = 0; w < 2; ++w) {
+             const k::KvHostPools hp = as_host(host_dev[w], fmt), sp = as_host(stage[w], fmt), lp = as_host(slots[w], fmt);
+-            // the prompt path: this layer's cells [0, p0) from the host copy into the staging pool first
+-            k::kv_stage_from_host(as_attn(stage[w], fmt), hp, fmt, (p0 + ps - 1) / ps, s, cs);
+-            const k::KvHostPools* host_w = w == 0 ? &hp : nullptr;
++            const bool boundary = p0 == 0 || p0 == 3045;
++            if (w == 1 && boundary)
++                for (int i = 0; i < na; ++i)
++                    if (!ck(cudaMemsetAsync(stage[w].a[(size_t) i], 0xC3,
++                                            (size_t) rows * arrs[(size_t) i].row, cs), "invalidate staging")) return 2;
++            if (w == 0 || boundary)
++                k::kv_stage_from_host(as_attn(stage[w], fmt), hp, fmt, (p0 + ps - 1) / ps, s, cs);
++            const k::KvHostPools* host_w = nullptr;
+             if (fmt == k::kKvQ4)
+                 k::kv_append_q4(lp.k_q4, lp.v_q4, d_table, p0, T, dK, dV, s, cs, host_w, &sp);
+             else
+                 strata::prefill::kv_append(dK, dV, T, p0, d_table, ps, fmt == k::kKvF16 ? lp.k_pool : nullptr,
+                                            fmt == k::kKvF16 ? lp.v_pool : nullptr, lp.k_q, lp.v_q, lp.k_scale, lp.v_scale,
+                                            cs, host_w, &sp);
+-            if (w == 1) k::kv_unstage_to_host(as_attn(stage[w], fmt), hp, fmt, p0 / ps, (end + ps - 1) / ps, s, cs);
++            k::kv_unstage_to_host(as_attn(stage[w], fmt), hp, fmt, p0 / ps, (end + ps - 1) / ps, s, cs);
+             // a reader on another stream, ordered only by an event recorded right after the append's calls
+             ck(cudaEventRecord(ev, cs), "event record");
+             ck(cudaStreamWaitEvent(rd, ev, 0), "reader wait");
+@@ -174,11 +171,19 @@
+             ck(cudaMemcpy(b0.data(), slots[0].a[(size_t) i], bytes, cudaMemcpyDeviceToHost), "slots0");
+             ck(cudaMemcpy(b1.data(), slots[1].a[(size_t) i], bytes, cudaMemcpyDeviceToHost), "slots1");
+             const bool slots_eq = std::memcmp(b0.data(), b1.data(), bytes) == 0;
+-            const bool ok = d_host == 0 && d_back == 0 && d_zero == 0 && slots_eq;
+-            std::printf("%s chunk p0 %lld T %lld array %d: host rows differing %lld, read-back rows differing %lld, "
+-                        "all-zero rows %lld, slot pools %s: %s\n", fmt_name(fmt), (long long) p0, (long long) T, i,
+-                        (long long) d_host, (long long) d_back, (long long) d_zero, slots_eq ? "equal" : "DIFFER",
+-                        ok ? "ok" : "FAIL");
++            if (!ck(cudaMemcpy(b0.data(), stage[0].a[(size_t) i], bytes, cudaMemcpyDeviceToHost), "stage0") ||
++                !ck(cudaMemcpy(b1.data(), stage[1].a[(size_t) i], bytes, cudaMemcpyDeviceToHost), "stage1")) return 2;
++            int64_t d_stage = 0;
++            for (int64_t pos = 0; pos < end; ++pos)
++                for (int64_t h = 0; h < nkv; ++h) {
++                    const size_t r = (size_t) (((pos / ps) * nkv + h) * ps + pos % ps) * rb;
++                    if (std::memcmp(b0.data() + r, b1.data() + r, rb) != 0) ++d_stage;
++                    compared += rb;
++                }
++            const bool ok = d_host == 0 && d_back == 0 && d_zero == 0 && slots_eq && d_stage == 0;
++            std::printf("%s p0=%lld T=%lld array=%d differences: stage=%lld host=%lld read-back=%lld zero=%lld slots=%d [%s]\n",
++                        fmt_name(fmt), (long long) p0, (long long) T, i, (long long) d_stage,
++                        (long long) d_host, (long long) d_back, (long long) d_zero, !slots_eq, ok ? "ok" : "FAIL");
+             if (!ok) ++bad;
+         }
+     }
+@@ -189,6 +194,7 @@
+             cudaFree(back[w].a[(size_t) i]);
+         }
+     cudaEventDestroy(ev); cudaStreamDestroy(cs); cudaStreamDestroy(rd);
++    std::printf("INT8 staging comparison: %lu valid bytes, %d failed array checks\n", compared, bad);
+     return bad == 0 ? 0 : 1;
+ }
+ }  // namespace
+@@ -206,11 +212,5 @@
+     cudaDeviceProp p{};
+     cudaGetDeviceProperties(&p, dev);
+     std::printf("kv_host_dma_parity: device %d %s (sm_%d%d)\n", dev, p.name, p.major, p.minor);
+-    int rc = 0;
+-    for (int fmt : {(int) k::kKvF16, (int) k::kKvInt8, (int) k::kKvQ4}) {
+-        const int r = run_format(fmt);
+-        if (r != 0) rc = r > rc ? r : rc;
+-    }
+-    std::printf("kv_host_dma_parity: %s\n", rc == 0 ? "ok (both ways byte-equal)" : "FAILED");
+-    return rc;
+-}
++    return run_format((int) k::kKvInt8);
++}

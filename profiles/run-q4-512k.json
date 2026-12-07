@@ -73,5 +73,14 @@
     "family": "qwen4",
     "tap": "block-input"
   },
-  "backend": "cuda"
+  "backend": "cuda",
+  "vision": {
+    "exe": "@STRATA_ROOT@/build-vision/bin/strata-vision",
+    "mmproj": "@MODEL_ROOT@/weights/SC117/mmproj-BF16.gguf",
+    "model": "@MODEL_ROOT@/weights/unsloth/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+    "gpu": false,
+    "threads": 8,
+    "max_tokens": 300,
+    "min_tokens": 8
+  }
 }

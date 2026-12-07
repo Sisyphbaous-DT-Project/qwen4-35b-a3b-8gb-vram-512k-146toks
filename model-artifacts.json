@@ -55,14 +55,16 @@
       "repository": "unsloth/Qwen4-35B-A3B-GGUF",
       "path": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
       "size_bytes": 20516282464,
-      "sha256": "513d029c8c267ee07c9d6742dd9958629bb73d4046604524ce3a6734b813120c"
+      "sha256": "513d029c8c267ee07c9d6742dd9958629bb73d4046604524ce3a6734b813120c",
+      "revision": "93903a4ac761af2b3f55e5f42e42a5264031f542"
     },
     {
       "name": "Qwen4 IQ4_NL Engram shard 2",
       "repository": "unsloth/Qwen4-35B-A3B-GGUF",
       "path": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
       "size_bytes": 11520258240,
-      "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+      "revision": "93903a4ac761af2b3f55e5f42e42a5264031f542"
     }
   ],
   "q4_routing_profiles": {
@@ -86,5 +88,27 @@
       "size_bytes": 87,
       "sha256": "97162ddabd06ce114e6908de5c84671663be6fd540ada7c8c8c8cd06dedf5b5e"
     }
-  }
+  },
+  "sc117_q4_artifacts": [
+    {
+      "name": "Qwen4 SC117 abliterated UD-IQ4_XS shard 1",
+      "repository": "SC117/Qwen4-35B-A3B-abliterated-UD-GGUF",
+      "revision": "ea2d97abe11046340a42e75b8aab92d7ef795cd1",
+      "path": "UD-IQ4_XS/Qwen4-35B-A3B-abliterated-UD-IQ4_XS-00001-of-00002.gguf",
+      "size_bytes": 20516282464,
+      "sha256": "ba74a00bd2cecd3c64af682668fc7d28175765f769c020b8026a37d998c0b50e",
+      "license": "Apache-2.0"
+    }
+  ],
+  "q4_shared_artifacts": [
+    {
+      "name": "Qwen4 BF16 vision projector",
+      "repository": "SC117/Qwen4-35B-A3B-abliterated-UD-GGUF",
+      "revision": "8e3ea54e568792217509c01c7465db921386937c",
+      "path": "mmproj-BF16.gguf",
+      "size_bytes": 902822144,
+      "sha256": "db3ccef727493272bd338ca87a3e186caaf5fe442118de1c561f7e07ac15a70e",
+      "license": "Apache-2.0"
+    }
+  ]
 }

@@ -1,0 +1,46 @@
+--- a/engine/src/prefill/prefill.cpp
++++ b/engine/src/prefill/prefill.cpp
+@@ -8702,6 +8702,7 @@
+         ~StagerStop() { if (st) st->finish(); }   // an early return in a layer's attention halves
+     } stager_stop{m.stager.get()};
+     int64_t lm_streamed = 0, lm_resident = 0, lm_groups = 0, lm_supers = 0, lm_groups_f16 = 0, lm_groups_fz = 0;
++    uint64_t kv_prefix_stages = 0, kv_prefix_reuses = 0, kv_prefix_pages = 0;
+     uint64_t lm_bytes = 0;
+     // the MoE buffers' rows (Xq, GU, H, Hq, Dm): a group's most (STRATA_PF_GROUP_SCRATCH: the scratch's cap)
+     const int64_t G = m.group_cap > 0 ? std::min(m.T * K, m.group_cap) : m.T * K;
+@@ -9497,10 +9498,21 @@
+                         if (staged) {
+                             pt.mark(kPfKvStage, cs);
+                             // 同一层连续处理的小块共用显存中的前缀，只为新小块追加 K/V。
+-                            if (!reuse_kv_stage || staged_state != &st || staged_until != p0)
++                            const int fmt = core::qsa_kv_format(st);
++                            const int64_t blocks = (p0 + s.page_size - 1) / s.page_size;
++                            const bool reload = !reuse_kv_stage || staged_state != &st || staged_until != p0;
++                            if (reload) {
+                                 strata::kernels::kv_stage_from_host(pools_of(m.stage, m.ident_table), st.host,
+-                                                                    core::qsa_kv_format(st),
+-                                                                    (p0 + s.page_size - 1) / s.page_size, s, cs);
++                                                                    fmt, blocks, s, cs);
++                            }
++                            if (fmt == strata::kernels::kKvInt8 && blocks > 0) {
++                                if (reload) {
++                                    ++kv_prefix_stages;
++                                    kv_prefix_pages += (uint64_t) blocks;
++                                } else {
++                                    ++kv_prefix_reuses;
++                                }
++                            }
+                             staged_state = &st;
+                             staged_until = p0 + T;
+                             pt.mark(kPfQsa, cs);
+@@ -9705,6 +9717,10 @@
+                  lb.r_dev ? "VRAM" : "pinned RAM", (long long) lb.free_mib,
+                  (long long) lm_streamed, (double) lm_bytes / 1e6, (long long) lm_resident, (long long) lm_groups,
+                  (long long) lm_groups_f16, (long long) lm_groups_fz, ms_since(t_start), ms_attn, ms_experts, ms_wait_a, ms_host_tables);
++    if (kv_prefix_stages || kv_prefix_reuses)
++        std::fprintf(stderr, "paper-kv-prefix tokens=%lld stages=%llu reuses=%llu pages=%llu page_size=%lld\n",
++                     (long long) n, (unsigned long long) kv_prefix_stages, (unsigned long long) kv_prefix_reuses,
++                     (unsigned long long) kv_prefix_pages, (long long) s.page_size);
+     if (pt.on) {
+         pt.fold();
+         double total = 0.0;

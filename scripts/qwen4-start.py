@@ -14,7 +14,18 @@ from qwen4_loopback_ports import MODEL_PORT, WINDOWS_PORT
 
 
 REPO = Path(__file__).resolve().parent.parent
-MODEL = "Qwen4-35B-A3B-UD-IQ4_XS-DFlash2-512K"
+MODEL_VARIANTS = {
+    "reviewed": {
+        "model": "Qwen4-35B-A3B-UD-IQ4_XS-DFlash2-512K",
+        "profile": "run-q4-512k.json",
+        "label": "普通审查版",
+    },
+    "sc117": {
+        "model": "Qwen4-35B-A3B-SC117-UD-IQ4_XS-DFlash2-512K-Vision",
+        "profile": "run-q4-sc117-512k-vision.json",
+        "label": "SC117 无审查版",
+    },
+}
 CONTEXT = 524288
 WINDOWS_URL = f"http://127.0.0.1:{WINDOWS_PORT}/v1"
 WSL_URL = f"http://[::1]:{MODEL_PORT}"
@@ -27,14 +38,20 @@ def get_json(url, key, timeout=3):
         return json.load(response)
 
 
-def model_ready(key):
+def model_state(key):
     try:
-        health = get_json(WSL_URL + "/health", key)
+        return get_json(WSL_URL + "/health", key)
     except (OSError, ValueError):
+        return None
+
+
+def model_ready(key, model):
+    health = model_state(key)
+    if health is None:
         return False
     return (
         health.get("loaded") is True
-        and health.get("model") == MODEL
+        and health.get("model") == model
         and health.get("max_context") == CONTEXT
     )
 
@@ -42,34 +59,41 @@ def model_ready(key):
 def start_model(args):
     import fcntl
 
+    variant = MODEL_VARIANTS[args.variant]
     key = sys.stdin.readline().strip()
     runtime = Path(args.model_root) / "runtime"
     runtime.mkdir(parents=True, exist_ok=True)
-    log = runtime / "qwen4-512k.stdout.log"
+    log = runtime / f"qwen4-{args.variant}-512k.stdout.log"
     process = None
+    health = model_state(key)
+    if health and health.get("loaded") is True and health.get("model") != variant["model"]:
+        raise RuntimeError(f"当前服务运行的是 {health['model']}，停止该服务后再切换到{variant['label']}")
     with (runtime / ".qwen4-512k.lock").open("a+b") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             pass
         else:
-            if not model_ready(key):
+            if not model_ready(key, variant["model"]):
                 env = dict(os.environ, STRATA_ROOT=args.strata_root, MODEL_ROOT=args.model_root,
                            CUDA_ROOT=args.cuda_root, STRATA_API_KEY=key)
                 env["PATH"] = f"{REPO / '.venv/bin'}:{env['PATH']}"
                 with log.open("ab", buffering=0) as output:
                     process = subprocess.Popen(
                         ["bash", str(REPO / "scripts/serve.sh"),
-                         str(REPO / "profiles/run-q4-512k.json"), "--host", "::1",
-                         "--ready-file", str(runtime / "qwen4-512k-ready.json")],
+                         str(REPO / "profiles" / variant["profile"]), "--host", "::1",
+                         "--ready-file", str(runtime / f"qwen4-{args.variant}-512k-ready.json")],
                         env=env, stdin=subprocess.DEVNULL, stdout=output, stderr=subprocess.STDOUT,
                         start_new_session=True, pass_fds=(lock.fileno(),),
                     )
-                print("正在加载 Qwen4。", flush=True)
+                print(f"正在加载{variant['label']}。", flush=True)
 
     deadline = time.monotonic() + 240
     while time.monotonic() < deadline:
-        if model_ready(key):
+        health = model_state(key)
+        if health and health.get("loaded") is True and health.get("model") != variant["model"]:
+            raise RuntimeError(f"当前服务运行的是 {health['model']}，停止该服务后再切换到{variant['label']}")
+        if model_ready(key, variant["model"]):
             return
         if process is not None and process.poll() is not None:
             break
@@ -93,6 +117,7 @@ def start_relay(distro):
 
 
 def start_windows(args):
+    variant = MODEL_VARIANTS[args.variant]
     key = os.environ.get("STRATA_API_KEY", "").strip()
     if not key:
         raise RuntimeError("请设置 STRATA_API_KEY")
@@ -103,15 +128,15 @@ def start_windows(args):
     start_relay(args.distro)
     subprocess.run(
         [*wsl, "python3", "-B", "-u", script, "--wsl", args.distro, args.strata_root,
-         args.model_root, args.cuda_root],
+         args.model_root, args.cuda_root, "--variant", args.variant],
         input=key + "\n", encoding="utf-8", check=True, timeout=270,
     )
 
     for _ in range(8):
         try:
             models = get_json(WINDOWS_URL + "/models", key, timeout=4)["data"]
-            if any(model["id"] == MODEL and model["context_length"] == CONTEXT for model in models):
-                print(f"Qwen4 + 512K INT8 已就绪：{WINDOWS_URL}，模型 {MODEL}")
+            if any(model["id"] == variant["model"] and model["context_length"] == CONTEXT for model in models):
+                print(f"{variant['label']} + 512K INT8 已就绪：{WINDOWS_URL}，模型 {variant['model']}")
                 return
         except (OSError, ValueError, KeyError):
             pass
@@ -125,6 +150,7 @@ def main():
     parser.add_argument("strata_root")
     parser.add_argument("model_root")
     parser.add_argument("cuda_root", nargs="?", default="/usr/local/cuda-13.2")
+    parser.add_argument("--variant", choices=MODEL_VARIANTS, default="reviewed")
     parser.add_argument("--wsl", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     try:

@@ -1,0 +1,21 @@
+{
+  "id": "qwen4-35b-a3b-sc117-iq4-xs-dflash2",
+  "name": "Qwen4 35B A3B SC117 UD IQ4 XS DFlash2",
+  "description": "Qwen4-35B-A3B SC117 UD-IQ4_XS with DFlash2 and image input.",
+  "family": "qwen4",
+  "attachment": true,
+  "reasoning": true,
+  "support_efforts": ["none", "low", "high", "xhigh"],
+  "default_effort": "high",
+  "tool_call": true,
+  "temperature": true,
+  "open_weights": true,
+  "modalities": {
+    "input": ["text", "image"],
+    "output": ["text"]
+  },
+  "limit": {
+    "context": 524288,
+    "output": 131072
+  }
+}

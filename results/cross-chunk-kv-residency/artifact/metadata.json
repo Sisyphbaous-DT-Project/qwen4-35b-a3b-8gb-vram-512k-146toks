@@ -1,0 +1,31 @@
+{
+  "title": "Cross-Chunk KV Residency for Layer-Major Prefill",
+  "configuration_repository_commit": "d7b8d6688ab430e6c8b90c9bc3bcc1648a3e1cc8",
+  "model_variant": "Unsloth UD-IQ4_XS",
+  "engine_version": "0.1.73",
+  "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "gpu_reported_mib": 8188,
+  "nvidia_driver": "596.36",
+  "cuda_toolkit": "13.2",
+  "cpu": "AMD Ryzen 7 7745HX",
+  "host_ram_gib": 32,
+  "wsl_memory_limit_gib": 23.5,
+  "host_system": "Windows 11, WSL2 Arch Linux",
+  "total_context_tokens": 524288,
+  "prompt_tiers": [65536, 262144, 524288],
+  "prompt_seed": 630822,
+  "output_budget_tokens": 64,
+  "superchunk_tokens": 6144,
+  "subchunk_tokens": 2048,
+  "qsa_layers": 10,
+  "kv_page_tokens": 4,
+  "kv_bytes_per_token_per_qsa_layer": 1056,
+  "expert_slots": 1000,
+  "host_expert_budget_gib": 10.5,
+  "pair_orders": {
+    "A": [0, 1],
+    "B": [1, 0]
+  },
+  "instrumented_engine_sha256": "6d14a25454235d45fd45cbabfd5178307f96c91bde3222c299706f16ab8ac22d",
+  "upstream_modeled_copy": "CUDA kv_stage_from_host, historical prefix only"
+}

@@ -1,9 +1,9 @@
 {
-  "id": "qwen4-35b-a3b-ud-iq2-xxs-dflash2",
-  "name": "Qwen4 35B A3B UD IQ2 XXS DFlash2",
-  "description": "Qwen4-35B-A3B with UD-IQ2_XXS weights, DFlash2 and prompt lookup.",
+  "id": "qwen4-35b-a3b-ud-iq4-xs-dflash2",
+  "name": "Qwen4 35B A3B UD IQ4 XS DFlash2",
+  "description": "Qwen4-35B-A3B with UD-IQ4_XS weights, DFlash2 and image input.",
   "family": "qwen4",
-  "attachment": false,
+  "attachment": true,
   "reasoning": true,
   "support_efforts": ["none", "low", "high", "xhigh"],
   "default_effort": "high",
@@ -11,7 +11,7 @@
   "temperature": true,
   "open_weights": true,
   "modalities": {
-    "input": ["text"],
+    "input": ["text", "image"],
     "output": ["text"]
   },
   "limit": {
