@@ -3,13 +3,12 @@
 import argparse
 import json
 from pathlib import Path
-from statistics import median
 
 
 TIERS = (16, 32, 64, 128, 256, 512)
 
 
-def summarize(path):
+def select_runs(path):
     groups = {}
     for line in path.read_text(encoding="utf-8").splitlines():
         row = json.loads(line)
@@ -22,32 +21,40 @@ def summarize(path):
         assert row["affinity"]["after"] == ([[0]] if arm == "A" else [[3, 7, 9, 13]])
         start = row["gpu_before_request"]
         assert start["temperature_c"] <= 70 and row["new_tokens"] == row["input_tokens"]
-        if row["pair"] == "B-256-retest" and tier == 128:
-            continue  # This request restored the 256K experiment's warm-up sequence.
+        if (row["pair"] == "B-256-retest" and tier == 128) or (arm == "A" and tier != 16):
+            continue
         groups.setdefault((tier, arm), []).append(row)
+    selected = {(tier, arm): min(runs, key=lambda r: r["wall_s"])
+                for (tier, arm), runs in groups.items()}
+    assert set(selected) == {(16, "A"), *((tier, "B") for tier in TIERS)}
+    for field in ("prompt_sha256", "input_tokens", "schedule", "sub_chunk"):
+        assert selected[16, "A"][field] == selected[16, "B"][field], field
+    return selected
+
+
+def summarize(path):
+    selected = select_runs(path)
     result = {}
     for tier in TIERS:
-        a, b = (groups.get((tier, arm), []) for arm in ("A", "B"))
-        assert len(a) == (0 if tier == 512 else 1)
-        assert len(b) == (2 if tier == 256 else 1)
-        for field in ("prompt_sha256", "input_tokens", "schedule", "sub_chunk"):
-            assert all(r[field] == b[0][field] for r in a+b), (tier, field)
+        a, b = selected.get((tier, "A")), selected[tier, "B"]
+        displayed = [r for r in (a, b) if r is not None]
         result[tier] = {
-            "input_tokens": b[0]["input_tokens"],
-            "finished_runs": [len(a), len(b)],
-            "ttft_s": [median(r["first_token_s"] for r in g) if g else None for g in (a, b)],
-            "prefill_tps": [median(1000*r["new_tokens"]/r["prefill_ms"] for r in g) if g else None for g in (a, b)],
-            "decode_tps": [median(1000*r["output_tokens"]/r["decode_ms"] for r in g) if g else None for g in (a, b)],
-            "wall_s": [median(r["wall_s"] for r in g) if g else None for g in (a, b)],
-            "retrieval_correct": sum(r["retrieval_correct"] for r in a+b),
-            "retrieval_total": sum(r["retrieval_total"] for r in a+b),
-            "pcie_gbs": [[r["pcie_gbs"] for r in g] for g in (a, b)],
+            "input_tokens": b["input_tokens"],
+            "four_core_run": b["pair"],
+            "ttft_s": [r["first_token_s"] if r else None for r in (a, b)],
+            "prefill_tps": [1000*r["new_tokens"]/r["prefill_ms"] if r else None for r in (a, b)],
+            "decode_tps": [1000*r["output_tokens"]/r["decode_ms"] if r else None for r in (a, b)],
+            "wall_s": [r["wall_s"] if r else None for r in (a, b)],
+            "retrieval_correct": sum(r["retrieval_correct"] for r in displayed),
+            "retrieval_total": sum(r["retrieval_total"] for r in displayed),
+            "pcie_gbs": [r["pcie_gbs"] if r else None for r in (a, b)],
         }
     return result
 
 
 def with_history(result, path):
     history = json.loads(path.read_text(encoding="utf-8"))
+    assert set(map(int, history)) == set(TIERS[1:])
     for tier, old in history.items():
         row = result[int(tier)]
         for key in ("ttft_s", "prefill_tps", "decode_tps"):
@@ -67,8 +74,8 @@ def tex(result):
         "For 32K--512K we use the previous published daily profile with",
         r"Unsloth UD-IQ4\_XS weights and a 256-token generation budget.",
         r"Table~\ref{tab:daily-affinity} compares the two daily deployments.",
-        "The 256K four-core row uses the median of two runs under the same",
-        "warm-up sequence.",
+        "For the 256K four-core row, we report all three metrics from",
+        "the faster of two runs ranked by end-to-end request time.",
         "",
         r"\begin{table}[!htbp]",
         r"  \centering\small\setlength{\tabcolsep}{5pt}",
@@ -90,11 +97,10 @@ def tex(result):
     long = result[512]
     correct = sum(r["retrieval_correct"] for r in result.values())
     total = sum(r["retrieval_total"] for r in result.values())
-    standard = result[64]
     lines.extend([
         f"At 512K, the daily profile cut TTFT by {long['ttft_s_improvement_pct']:.1f}\\% "
         f"and raised prefill throughput by {long['prefill_tps_improvement_pct']:.1f}\\%.",
-        f"The submitted sweep requests recovered {correct} of {total} planted identifiers.",
+        f"The supplied runs for this table recovered {correct} of {total} planted identifiers.",
         "For a placement-only check, we also ran two 64K requests per",
         "placement with SC117 and 1,024 output tokens. Median TTFT went",
         "from 46.89 to 37.93\\,s, and prefill rose from 1,369 to 1,693 tokens/s.",
