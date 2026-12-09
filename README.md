@@ -2,35 +2,13 @@
 
 **8 GiB 笔记本显卡、4-bit 主权重、单一 512K 日用主档——不用为速度砍上下文，也不用为长文忍受慢吐字。**
 
-<table>
-  <tr>
-    <td align="center" width="20%">
-      <h1>146.4<sup>1</sup></h1>
-      <b>tok/s</b><br>
-      <sub>512K 单一主档极速峰值</sub>
-    </td>
-    <td align="center" width="20%">
-      <h1>127.2<sup>2</sup></h1>
-      <b>tok/s</b><br>
-      <sub>512K 结构化代码编辑</sub>
-    </td>
-    <td align="center" width="20%">
-      <h1>77.7<sup>3</sup></h1>
-      <b>tok/s</b><br>
-      <sub>512K 日常手写代码</sub>
-    </td>
-    <td align="center" width="20%">
-      <h1>147.7<sup>4</sup></h1>
-      <b>tok/s</b><br>
-      <sub>128K 弹性极限档峰值</sub>
-    </td>
-    <td align="center" width="20%">
-      <h1>51.0<sup>5</sup></h1>
-      <b>tok/s（+66.7%）</b><br>
-      <sub>512K 满载生成 · 18/18 全中</sub>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/kpi-banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/kpi-banner-light.svg">
+    <img alt="512K 单一主档极速峰值 146.4 tok/s、结构化代码编辑 127.2 tok/s、日常手写代码 77.7 tok/s、128K 弹性极限档峰值 147.7 tok/s、512K 满载生成 51.0 tok/s（+66.7%）" src="assets/kpi-banner-dark.svg" width="100%">
+  </picture>
+</p>
 
 > 在 RTX 4070 Laptop 8 GiB + 32 GiB 内存上，**不缩水 512K 主档**一口气吞下 **522,913 token** 后依然保持 **51.0 tok/s** 流畅生成（较原版 **+66.7%**），预填充拉升至 **1,208.5 tok/s**，首字提速 **38.3 秒**，全六档 18 项长文检索 **100% 精确命中**，全程 **零专家磁盘读取**、**零 Swap 读入**。
 
@@ -60,9 +38,9 @@
 | 测试场景 | 输入 → 输出 | **512K 日用主档（1,100 槽）**<br>首字 / 生成 / 显存命中 | **128K 弹性极限档（1,475 槽）**<br>首字 / 生成 / 显存命中 |
 |---|---:|---|---|
 | **日常对话（`chat`）** | 41 → 256 tok | 0.42s / **55.0 tok/s** / 64.3% | 0.40s / **57.3 tok/s** / 69.8% |
-| **手写代码（`code`）** | 49 → 256 tok | 0.52s / **77.7 tok/s³** / 64.8% | 0.50s / **78.3 tok/s** / 70.1% |
-| **结构化代码编辑（`code_edit`）** | 1,627 → 512 tok | 2.95s / **127.2 tok/s²** / 71.1% | 2.30s / **136.2 tok/s** / 78.4% |
-| **高规律序列峰值（`seq_peak`）** | 38 → 512 tok | 0.42s / **146.4 tok/s¹** / 80.5% | 0.40s / **147.7 tok/s⁴** / 86.8% |
+| **手写代码（`code`）** | 49 → 256 tok | 0.52s / **77.7 tok/s** / 64.8% | 0.50s / **78.3 tok/s** / 70.1% |
+| **结构化代码编辑（`code_edit`）** | 1,627 → 512 tok | 2.95s / **127.2 tok/s** / 71.1% | 2.30s / **136.2 tok/s** / 78.4% |
+| **高规律序列峰值（`seq_peak`）** | 38 → 512 tok | 0.42s / **146.4 tok/s** / 80.5% | 0.40s / **147.7 tok/s** / 86.8% |
 
 ### 2. 16K 到 512K 全六档长上下文三方同卷对照
 
@@ -75,7 +53,7 @@
 | **64K** | 64,080 | 39.10s / 1,648 / 50.1 | 44.18s / 1,455 / 47.4 | **40.84s / 1,570.8 / 57.9** | **+15.6% / +22.2%** |
 | **128K** | 130,232 | 83.99s / 1,552 / 45.0 | 95.16s / 1,372 / 48.8 | **85.42s / 1,525.7 / 53.9** | **+19.8% / +10.5%** |
 | **256K** | 261,017 | 187.32s / 1,397 / 40.6 | 210.81s / 1,240 / 41.2 | **185.62s / 1,406.8 / 57.6** | **+41.9% / +39.8%** |
-| **512K** | 522,913 | 471.12s / 1,112 / 30.6 | 491.43s / 1,065 / 34.7 | **432.83s / 1,208.5 / 51.0⁵** | **+66.7% / +47.0%** |
+| **512K** | 522,913 | 471.12s / 1,112 / 30.6 | 491.43s / 1,065 / 34.7 | **432.83s / 1,208.5 / 51.0** | **+66.7% / +47.0%** |
 
 完整逐请求 JSONL 与脱敏引擎日志见 [全池热晋实测报告](results/q4-512k-full-arena/README.md)；历史四核 INT8 与上一版 K8V4 报告见 [四核备料基线](results/daily-cpu-affinity/README.md) 与 [键精值压历史对照](results/q4-k8v4-512k/README.md)。
 
@@ -177,15 +155,15 @@ ssh -N -R 127.0.0.1:3147:127.0.0.1:18086 <server-alias>
 ## 测试说明与复现口径
 
 <sub>
-全部数据实测于 Ryzen 7 7745HX、RTX 4070 Laptop 8 GiB（独显直连，PCIe Gen4 x8 实测 13.3 GB/s）、32 GiB DDR5（WSL2 分配 26 GiB）、SC117 UD-IQ4_XS + DFlash2 Q4（`--draft-conf 0.55`，8-token 投机验证窗口）、贪心采样、零专家磁盘读取（`expert_file_reads = 0`）。
+全部数据实测于 Ryzen 7 7745HX、RTX 4070 Laptop 8 GiB（独显直连，PCIe Gen4 x8 实测 13.3 GB/s）、32 GiB DDR5（WSL2 分配 26 GiB）、SC117 UD-IQ4_XS + DFlash2 Q4（<code>--draft-conf 0.55</code>，8-token 投机验证窗口）、贪心采样、零专家磁盘读取（<code>expert_file_reads = 0</code>）。
 <br><br>
-<b>¹ 146.4 tok/s</b>：512K 全池热晋日用主档（`profiles/run-q4-sc117-512k-vision.json`，1,100 显存专家槽，剩余显存 713 MiB）执行高规律递增整数序列生成（输入 38 token，输出 512 token，首字 0.42 秒，DFlash2 草稿接受率 424/433 = 97.9%，解码显存命中率 80.5%）。原始记录见 <a href="results/q4-512k-full-arena/peak-bench.jsonl">peak-bench.jsonl</a> 与 <a href="results/q4-512k-full-arena/engine-512k-peak.log">engine-512k-peak.log</a>。
+<b>512K 单一主档极速峰值（146.4 tok/s）</b>：512K 全池热晋日用主档（<code>profiles/run-q4-sc117-512k-vision.json</code>，1,100 显存专家槽，剩余显存 713 MiB）执行高规律递增整数序列生成（输入 38 token，输出 512 token，首字 0.42 秒，DFlash2 草稿接受率 424/433 = 97.9%，解码显存命中率 80.5%）。原始记录见 <a href="results/q4-512k-full-arena/peak-bench.jsonl">peak-bench.jsonl</a> 与 <a href="results/q4-512k-full-arena/engine-512k-peak.log">engine-512k-peak.log</a>。
 <br>
-<b>² 127.2 tok/s</b>：同一 512K 日用主档执行结构化 Python 列表原样输出与编辑负载（输入 1,627 token，输出 512 token，首字 2.95 秒，DFlash2 草稿接受率 428/448 = 95.5%，解码显存命中率 71.1%）。
+<b>512K 结构化代码编辑（127.2 tok/s）</b>：同一 512K 日用主档执行结构化 Python 列表原样输出与编辑负载（输入 1,627 token，输出 512 token，首字 2.95 秒，DFlash2 草稿接受率 428/448 = 95.5%，解码显存命中率 71.1%）。
 <br>
-<b>³ 77.7 tok/s</b>：同一 512K 日用主档执行独立手写代码生成任务（输入 49 token，输出 256 token，首字 0.52 秒，DFlash2 草稿接受率 164/207 = 79.2%，解码显存命中率 64.8%）；同条件下日常开放对话（41 → 256 token）为 55.0 tok/s。
+<b>512K 日常手写代码（77.7 tok/s）</b>：同一 512K 日用主档执行独立手写代码生成任务（输入 49 token，输出 256 token，首字 0.52 秒，DFlash2 草稿接受率 164/207 = 79.2%，解码显存命中率 64.8%）；同条件下日常开放对话（41 → 256 token）为 55.0 tok/s。
 <br>
-<b>⁴ 147.7 tok/s</b>：128K 弹性全显存极限档（`profiles/run-q4-sc117-128k-turbo.json`，K8V4 `--kv-grow` 弹性显存 KV，1,475 显存专家槽，14 GiB 锁页全专家池，剩余显存 702 MiB）执行相同高规律递增序列负载（38 → 512 token，首字 0.40 秒，草稿接受率 97.9%，显存命中率 86.8%）；同档结构化代码编辑 136.2 tok/s、手写代码 78.3 tok/s、日常对话 57.3 tok/s。原始日志见 <a href="results/q4-512k-full-arena/engine-128k-turbo.log">engine-128k-turbo.log</a>。
+<b>128K 弹性极限档峰值（147.7 tok/s）</b>：128K 弹性全显存极限档（<code>profiles/run-q4-sc117-128k-turbo.json</code>，K8V4 <code>--kv-grow</code> 弹性显存 KV，1,475 显存专家槽，14 GiB 锁页全专家池，剩余显存 702 MiB）执行相同高规律递增序列负载（38 → 512 token，首字 0.40 秒，草稿接受率 97.9%，显存命中率 86.8%）；同档结构化代码编辑 136.2 tok/s、手写代码 78.3 tok/s、日常对话 57.3 tok/s。原始日志见 <a href="results/q4-512k-full-arena/engine-128k-turbo.log">engine-128k-turbo.log</a>。
 <br>
-<b>⁵ 51.0 tok/s (+66.7%)</b>：512K 全池热晋日用主档运行 <code>scripts/benchmark-daily-affinity.py</code>（种子 <code>630822</code>，贪心采样，每档 1,024-token 生成），实读 522,913 token 后持续生成 1,024 token 实测 51.0 tok/s（对比原版 INT8 30.6 tok/s 提升 +66.7%，对比上一版 K8V4 34.7 tok/s 提升 +47.0%），预填充 1,208.5 tok/s，首字 432.83 秒，16K–512K 六档共 18 项长文检索 18/18 全部精确命中，全程 Swap 读入 <code>pswpin = 0</code>。完整数据见 <a href="results/q4-512k-full-arena/6tiers.jsonl">6tiers.jsonl</a> 与 <a href="results/q4-512k-full-arena/engine-512k-6tiers.log">engine-512k-6tiers.log</a>。
+<b>512K 满载生成（51.0 tok/s，较原版 +66.7%）</b>：512K 全池热晋日用主档运行 <code>scripts/benchmark-daily-affinity.py</code>（种子 <code>630822</code>，贪心采样，每档 1,024-token 生成），实读 522,913 token 后持续生成 1,024 token 实测 51.0 tok/s（对比原版 INT8 30.6 tok/s 提升 +66.7%，对比上一版 K8V4 34.7 tok/s 提升 +47.0%），预填充 1,208.5 tok/s，首字 432.83 秒，16K–512K 六档共 18 项长文检索 18/18 全部精确命中，全程 Swap 读入 <code>pswpin = 0</code>。完整数据见 <a href="results/q4-512k-full-arena/6tiers.jsonl">6tiers.jsonl</a> 与 <a href="results/q4-512k-full-arena/engine-512k-6tiers.log">engine-512k-6tiers.log</a>。
 </sub>
