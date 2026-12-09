@@ -23,7 +23,6 @@
     "int8",
     "--kv-resident",
     "20480",
-    "--kv-grow",
     "--vram-reserve-mib",
     "512",
     "--suffix-draft",

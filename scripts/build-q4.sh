@@ -27,4 +27,13 @@ elif ! git -C "$strata" apply -R --check "$affinity_patch"; then
   exit 1
 fi
 
+stability_patch="$repo/patches/qwen4-serve-stability.patch"
+if git -C "$strata" apply --check "$stability_patch"; then
+  git -C "$strata" apply "$stability_patch"
+elif ! git -C "$strata" apply -R --check "$stability_patch"; then
+  printf '%s
+' '请检查服务稳态更新补丁。' >&2
+  exit 1
+fi
+
 bash "$repo/scripts/build-strata.sh" strata prefill_fused_iq_test

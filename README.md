@@ -2,7 +2,7 @@
 
 **四位主权重、512K INT8 上下文，读完还能接着生成 1,024 token。** RTX 4070 Laptop 8 GiB 上，512K 实读 **522,913 token**，首字从上一版的 **569.29 秒降到 471.12 秒**，预填充从 **920 提到 1,112 token/s**。
 
-[快速上手](#构建与准备权重) · [当前日用配置](profiles/run-q4-sc117-512k-vision.json) · [四核备料源码](patches/qwen4-stager-cpus.patch) · [逐请求数据和复现](results/daily-cpu-affinity/README.md)
+[快速上手](#构建与准备权重) · [当前日用配置](profiles/run-q4-sc117-512k-vision.json) · [四核备料源码](patches/qwen4-stager-cpus.patch) · [逐请求数据和复现](results/daily-cpu-affinity/README.md) · [键精值压与稳态更新](#本次更新键精值压可选档与三项长对话稳态升级)
 
 ## 四核备料：给 GPU 发活的线程，不用再跟 32 个帮手抢核
 
@@ -26,12 +26,34 @@
 
 ## 两套 Q4 主推方案
 
-| 方案 | 主权重 | 图片输入 | 运行配置 |
-|---|---|---|---|
-| 普通审查版 | Unsloth UD-IQ4_XS | CPU 视觉读取器 | [run-q4-512k.json](profiles/run-q4-512k.json) |
-| SC117 无审查版 | SC117 UD-IQ4_XS abliterated | CPU 视觉读取器 | [run-q4-sc117-512k-vision.json](profiles/run-q4-sc117-512k-vision.json) |
+| 方案 | 主权重 | 图片输入 | 默认 INT8 主档 | 键精值压 K8V4 可选档 |
+|---|---|---|---|---|
+| 普通审查版 | Unsloth UD-IQ4_XS | CPU 视觉读取器 | [run-q4-512k.json](profiles/run-q4-512k.json) | [run-q4-512k-k8v4.json](profiles/run-q4-512k-k8v4.json) |
+| SC117 无审查版 | SC117 UD-IQ4_XS abliterated | CPU 视觉读取器 | [run-q4-sc117-512k-vision.json](profiles/run-q4-sc117-512k-vision.json) | [run-q4-sc117-512k-k8v4-vision.json](profiles/run-q4-sc117-512k-k8v4-vision.json) |
 
 两套配置共用 512K INT8 KV、DFlash2 Q4 草稿、20,480 个显存 KV 槽和 1,000 个专家显存槽。SC117 首片与视觉投影器的来源、版本和 SHA-256 见 [Q4 制品清单](model-artifacts.json)。
+
+## 本次更新：键精值压可选档与三项长对话稳态升级
+
+主推日用档继续采用 **512K INT8**，兼顾全档位读入速度与精度；本次同步新增 **K8V4 键精值压可选档** 与三项面向长时间服务运行的稳态更新，全部补丁（[qwen4-serve-stability.patch](patches/qwen4-serve-stability.patch)）、配置与实测记录随本仓库一并开源，并由 `scripts/build-q4.sh` 自动接入构建。
+
+- **键精值压（K8V4 可选档）**：在长上下文 KV 缓存中，负责检索定位的 Key 继续保留 INT8 全精度，负责承载内容的 Value 经旋转变换压缩为 Q4_0（单槽由 1,056 字节降至 816 字节）。512K 上下文主机锁页 KV 从 **5.16 GiB 降至 3.98 GiB（立省 1.18 GiB）**，512K 满载生成提速至 **34.7 token/s（+13.4%）**，16K–512K 六档共 18 项长文检索全部命中。适合内存余量偏紧或重度 512K 连续生成场景按需选用；日常高频 32K–256K 读入仍推荐默认 INT8 主档。[K8V4 可选配置](profiles/run-q4-sc117-512k-k8v4-vision.json) · [六档实测数据](results/q4-k8v4-512k/README.md)
+- **草稿弹性缩窗**：面向 DFlash2 投机解码在 8 GiB 显存高负载下的验证阶段，单请求与批处理服务路径均加入动态缩窗重试机制。显存充裕时维持满幅 8-token 验证窗口；遇到瞬时显存吃紧时自动逐级收窄验证窗口、同步重建重复惩罚历史并原位重试，保住整条长对话稳定跑完。
+- **围栏边界护航**：升级流式输出解析器的思维链收尾判定，当思考结束标记紧贴 Markdown 三反引号代码围栏或被网络分块截断时，精准切分推理内容与正式代码正文，彻底杜绝代码被吞或返回空正文。
+- **精准中断收口**：修正引擎输入线程与主循环在请求入队和取消标记清理之间的并发顺序，仅在队列后方无待执行生成请求时复位过期停止信号。客户端点击停止或连接中断后，引擎即时终止当前窗口并安全收口，不空耗剩余生成配额，后续请求无缝衔接。
+
+### 键精值压（K8V4）与默认 INT8 六档同口径对照
+
+两套配置共用四核备料、跨块续驻、DFlash2 Q4 草稿与 1,024 token 贪心生成；16K–512K 六档三处检索均达到 **3/3 全中**。
+
+| 输入档位 | 主机 KV（INT8 → K8V4） | 首字等待（INT8 → K8V4） | 预填充 tok/s（INT8 → K8V4） | 生成 tok/s（INT8 → K8V4） |
+|---|---:|---:|---:|---:|
+| 16K | 5.16 → 3.98 GiB | 19.43 → **10.84 秒** | 800 → **1,427** | 46.2 → **51.0** |
+| 32K | 5.16 → 3.98 GiB | 19.53 → 22.44 秒 | 1,629 → 1,416 | 51.5 → **52.3** |
+| 64K | 5.16 → 3.98 GiB | 39.10 → 44.18 秒 | 1,648 → 1,455 | 50.1 → 47.4 |
+| 128K | 5.16 → 3.98 GiB | 83.99 → 95.16 秒 | 1,552 → 1,372 | 45.0 → **48.8** |
+| 256K | 5.16 → 3.98 GiB | 187.32 → 210.81 秒 | 1,397 → 1,240 | 40.6 → **41.2** |
+| 512K | 5.16 → **3.98 GiB** | 471.12 → 491.43 秒 | 1,112 → 1,065 | 30.6 → **34.7（+13.4%）** |
 
 ## 补充配方
 
@@ -95,8 +117,10 @@ bash scripts/prepare-models.sh --sc117
 ```bash
 export STRATA_API_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(36))')"
 bash scripts/serve.sh
-# 启动 SC117 无审查版
+# 启动 SC117 无审查版（默认 INT8 主档）
 bash scripts/serve.sh profiles/run-q4-sc117-512k-vision.json
+# 启动 SC117 键精值压 K8V4 可选档（省 1.18 GiB 主机内存）
+bash scripts/serve.sh profiles/run-q4-sc117-512k-k8v4-vision.json
 ```
 
 服务监听 `127.0.0.1:18086`，兼容 OpenAI Chat Completions。接入 NewAPI 时，配置服务密钥和回环 SSH 转发。

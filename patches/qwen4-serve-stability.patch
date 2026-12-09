@@ -1,0 +1,207 @@
+--- a/engine/src/program/generate.cpp
++++ b/engine/src/program/generate.cpp
+@@ -16212,6 +16212,10 @@
+                 if (!l.empty() && l.back() == '\r') l.pop_back();
+                 if (l == "STOP") { st->stop_req.store(true); g_prompt_stop_req.store(true); continue; }
+                 std::lock_guard<std::mutex> lk(st->mu);
++                if (l.rfind("GEN ", 0) == 0 || l.rfind("GENI ", 0) == 0) {
++                    st->stop_req.store(false);
++                    g_prompt_stop_req.store(false);
++                }
+                 st->lines.push_back(std::move(l));
+                 st->cv.notify_one();
+             }
+@@ -16588,6 +16592,7 @@
+         const int S_mtp_narrow = o.draft_auto ? std::min(S_mtp_wide, std::max(2, o.draft_mtp_spec)) : S_mtp_wide;
+         int S_mtp = S_mtp_wide;   // this request's (set when it starts)
+         int S_look = S;   // --draft auto: the widest window a prompt-lookup draft may make for this request (the MTP requests keep the MTP's width, as without DFlash2)
++        int df2_serve_win_cap = S;
+         if (use_mtp && S_mtp < S) mtp.set_max_drafts(S_mtp - 1);
+         // --pipeline-windows 2 loads the drafter with 8 rows: the serial loop's chain keeps its own length
+         else if (use_mtp && mtp.max_t() > S_mtp) mtp.set_max_drafts(S_mtp - 1);
+@@ -16990,6 +16995,7 @@
+         const double df2_conf = [&] { const char* e = std::getenv("STRATA_BATCH_DF2_CONF"); return e != nullptr && e[0] != '\0' ? std::atof(e) : (o.draft_conf > 0.0 ? o.draft_conf : 0.35); }();
+         const int df2_cap = [] { const char* e = std::getenv("STRATA_BATCH_DF2_MAXX"); return e != nullptr && e[0] != '\0' ? std::max(0, std::atoi(e)) : 99; }();
+         const bool batch_df2_defer = [] { const char* e = std::getenv("STRATA_BATCH_DF2_DEFER"); return !(e != nullptr && e[0] == '0'); }();
++        int batch_df2_win_cap = (int) strata::kernels::kVerifyMaxT;
+         // timing of the batch windows since the slots were last all idle (one stderr line then)
+         double bt_run = 0, bt_commit = 0, bt_emit = 0;
+         double bt_wait0 = 0, bt_pool0 = 0;
+@@ -17294,6 +17300,7 @@
+         // one batch window over the active slots only (row t is the t-th active slot): an idle slot is not touched,
+         // so it keeps the conversation it holds
+         auto batch_step = [&]() -> bool {
++        retry_batch_df2:
+             int S = 0;
+             int rows[strata::kernels::kVerifyMaxT] = {};
+             int32_t tok[strata::kernels::kVerifyMaxT] = {}, outb[strata::kernels::kVerifyMaxT] = {};
+@@ -17303,7 +17310,10 @@
+             // Each MTP slot uses two rows; rotate slots when more than four are active.
+             int A = 0;
+             // (--batch-mtp: two rows a slot, at most kVerifyNarrowT; the plain windows hold up to kVerifyMaxT)
+-            const int win_cap = batch_mtp ? (int) strata::kernels::kVerifyNarrowT : (int) strata::kernels::kVerifyMaxT;
++            const int win_cap = batch_df2
++                                    ? std::min(batch_df2_win_cap, batch_mtp ? (int) strata::kernels::kVerifyNarrowT
++                                                                          : (int) strata::kernels::kVerifyMaxT)
++                                    : batch_mtp ? (int) strata::kernels::kVerifyNarrowT : (int) strata::kernels::kVerifyMaxT;
+             int nrow[strata::kernels::kVerifyMaxT] = {};   // the rows slot a (the a-th active) holds: its token and its drafts
+             // DFlash2 slots: the rows beyond one a slot are SPARE; they carry the slots' drafts, shared evenly in slot order (so the layout of a window
+             // depends on which slots are active, not on the drafts: the captured batch graphs are reused).  More slots than rows: no drafts, the slots
+@@ -17356,6 +17366,7 @@
+                 }
+ #endif
+             }
++            const size_t saved_next_slot = next_slot;
+             for (size_t offset = 0; offset < bs.size(); ++offset) {
+                 const int b = (int) ((next_slot + offset) % bs.size());
+                 if (!bs[(size_t) b].active) continue;
+@@ -17422,6 +17433,15 @@
+             }
+             const Clock::time_point w0 = Clock::now();
+             if (!ver.run_slot_rows(rows, S, tok, pos, win_pool_fn, win_pool_user, outb, err) || drive.d.failed) {
++                if (batch_df2 && !drive.d.failed && S > A && err.find("out of memory") != std::string::npos) {
++                    batch_df2_win_cap = S - 1;
++                    std::fprintf(stderr, "strata batch: not enough VRAM left for an %d-row DFlash2 verify window: windows are %d rows at most from here\n",
++                                 S, batch_df2_win_cap);
++                    err.clear();
++                    next_slot = saved_next_slot;
++                    strata::core::progress().busy.store(was_busy);
++                    goto retry_batch_df2;
++                }
+                 std::printf("ERR %s\n", drive.d.failed && drive.d.fail ? drive.d.fail : err.c_str());
+                 return false;
+             }
+@@ -18746,8 +18766,17 @@
+                     }
+                 }
+             }
+-            stop_req.store(false);   // a STOP that arrived between requests is stale
+-            g_prompt_stop_req.store(false);   // the prompt read's cancel flag resets with it (#962/#3675)
++            {
++                std::lock_guard<std::mutex> lk(in_mu);
++                bool gen_waits = false;
++                for (const std::string& queued : in_lines)
++                    if (queued.rfind("GEN ", 0) == 0 || queued.rfind("GENI ", 0) == 0) { gen_waits = true; break; }
++                if (!gen_waits && (admit_slot >= 0 ||
++                                   (line.rfind("GEN ", 0) != 0 && line.rfind("GENI ", 0) != 0))) {
++                    stop_req.store(false);   // a STOP between requests is stale unless a request waits behind this line
++                    g_prompt_stop_req.store(false);   // the prompt read's cancel flag resets with it (#962/#3675)
++                }
++            }
+             err.clear();
+             // Disk sessions: SAVE <path> | RESTORE <path>, between requests (the path runs to the end of the line,
+             // UTF-8).  The file holds what a parked conversation holds (conversation_file.hpp).  Answers: SAVED /
+@@ -19184,8 +19213,8 @@
+                 }
+                 if (!req_df2 && !req_min_p_set && o.draft_mtp_min_p >= 0.0) req_spec_min_p = o.draft_mtp_min_p;
+                 if (req_df2 != policy_is_df2) { std::swap(policy, policy_idle); policy_is_df2 = req_df2; }
+-                S_mtp = req_df2 ? S_mtp_wide : S_mtp_narrow;
+-                S_look = req_df2 ? S : std::min(S, S_mtp_narrow);
++                S_mtp = req_df2 ? std::min(S_mtp_wide, df2_serve_win_cap) : S_mtp_narrow;
++                S_look = req_df2 ? std::min(S, df2_serve_win_cap) : std::min(S, S_mtp_narrow);
+                 if (use_mtp) mtp.set_max_drafts(S_mtp - 1);
+             }
+             if (req_prefill_only && (geni || o.batch > 0 || n < 2)) {
+@@ -22978,7 +23007,7 @@
+                     const int sx = policy.explore_window(T, std::min<int>(S_mtp, (int) drafts.size() + 1));
+                     if (sx > 0 && p + sx <= o.max_context) { T = sx; win_forced = true; }
+                 }
+-                const int T_mtp = T;
++                int T_mtp = T;
+                 T += chain_n;
+                 const bool timed_round = !first_window;
+                 const Clock::time_point round0 = Clock::now();
+@@ -23171,7 +23200,32 @@
+                 else if (strata::spec::mtp_q_applies(use_mtp, req_df2, use_mtp && mtp.prob(), from_sfx, first_window, T_mtp)) ver.set_spec_q(mtp.spec_q(), T_mtp - 1);   // only candidates the MTP drew
+                 const auto decode_pool_fn = use_mtp && mtp.prob() ? invariant_win_pool_fn : win_pool_fn;
+                 exit_if_gpu_fatal("");   // (the test hook counts windows here)
+-                if (!ver.run(T, window.data(), p, decode_pool_fn, win_pool_user, outv.data(), err) || drive.d.failed) {
++                bool run_ok = ver.run(T, window.data(), p, decode_pool_fn, win_pool_user, outv.data(), err);
++                while (!run_ok && !drive.d.failed && req_df2 && T > 1 && !first_window && !merged && !gated_proposal &&
++                       err.find("out of memory") != std::string::npos) {
++                    --T;
++                    T_mtp = std::min(T_mtp, T);
++                    chain_n = std::max(0, T - T_mtp);
++                    df2_serve_win_cap = T;
++                    S_mtp = std::min(S_mtp, T);
++                    S_look = std::min(S_look, T);
++                    policy.disable(T + 1);
++                    std::fprintf(stderr, "strata serve: not enough VRAM left for a %d-token DFlash2 verify window: windows are %d tokens at most from here\n",
++                                 T + 1, T);
++                    err.clear();
++                    drive.d.layers = 0;
++                    drive.d.experts = 0;
++                    drive.d.failed = false;
++                    if (hist_n > 0) {
++                        strata::kernels::penalty_rows(consumed.data() + pen_gen0, (int64_t) (consumed.size() - pen_gen0), window.data(), T,
++                                                      hist_n, hist_stage.data());
++                        const strata::core::OnDevice on_h(hist_dev);
++                        cudaMemcpy(d_hist, hist_stage.data(), (size_t) T * (size_t) hist_n * sizeof(int32_t),
++                                   cudaMemcpyHostToDevice);
++                    }
++                    run_ok = ver.run(T, window.data(), p, decode_pool_fn, win_pool_user, outv.data(), err);
++                }
++                if (!run_ok || drive.d.failed) {
+                     exit_if_gpu_fatal(drive.d.failed && drive.d.fail ? drive.d.fail : err);
+                     std::printf("ERR %s\n", drive.d.failed && drive.d.fail ? drive.d.fail : err.c_str());
+                     return 1;
+--- a/terminal/serve/frontend.py
++++ b/terminal/serve/frontend.py
+@@ -2172,10 +2172,15 @@
+         head = self.line + self.buf[:i]
+         before = self.buf[i - 1] if i else self.line[-1:]
+         after = self.buf[i + len(THINK_END):]
++        if before == "`" and len(head) - len(head.rstrip("`")) >= 3:
++            return False
+         if before not in ('"', "'", "`"):
+-            # #6218: a backtick span the model opened (an odd count in the paragraph so far) that the tag sits inside, written on its own line:
+-            # "the marker `" + line break + tag + line break + "`" - the backtick after the tag closes the span the tag is quoted in
+-            if (head.rstrip().endswith("`") or not head.strip()) and (self.ticks + head.count("`")) % 2 == 1:
++            # #6218：标签独占一行且位于已开启的反引号片段内时，仍按引用文本处理。
++            snap = self._snap()
++            self._track(self.buf[:i])
++            line_now, ticks_now = self.line, self.ticks
++            self._restore(snap)
++            if (line_now.rstrip().endswith("`") or not line_now.strip()) and (ticks_now + line_now.count("`")) % 2 == 1:
+                 if not after.strip():
+                     return None
+                 return after.lstrip().startswith("`")
+--- a/terminal/serve/test_parser_think_end_quotes.py
++++ b/terminal/serve/test_parser_think_end_quotes.py
+@@ -47,6 +47,36 @@
+         self.check("used `x`\n" + END + "\n\n`code` block", "used `x`\n", "`code` block")
+         self.check("plan\n" + END + "\n\n`code` block", "plan\n", "`code` block")
+ 
++    def check_every_split(self, text, reasoning, content):
++        want = {"reasoning": reasoning, "content": content}
++        for k in range(len(text) + 1):
++            p = OutputParser(thinking=True)
++            events = p.feed(text[:k]) + p.feed(text[k:]) + p.finish()
++            got = {kind: "".join(e.text for e in events if e.kind == kind)
++                   for kind in ("reasoning", "content")}
++            self.assertEqual(got, want, (text, k))
++
++    def test_closed_fence_glued_to_end_of_thinking_is_not_a_quote(self):
++        fence = "`" * 3
++        draft = fence + "python\nprint(1)\n" + fence
++        answer = fence + "python\nprint(1)\n" + fence
++        cases = (
++            (draft + END + answer, draft, answer),
++            (draft + END + "\n\n" + answer, draft, answer),
++            (draft + "\n" + END + "\n" + answer, draft + "\n", answer),
++            (fence + "python\nx\n" + "`" * 4 + END + "ok",
++             fence + "python\nx\n" + "`" * 4, "ok"),
++            ("x " + fence + END + "ok", "x " + fence, "ok"),
++        )
++        for text, reasoning, content in cases:
++            with self.subTest(text=text[:30]):
++                self.check_every_split(text, reasoning, content)
++                self.check(text, reasoning, content)
++
++    def test_a_single_backtick_quote_remains_reasoning(self):
++        text = "plan call `" + END + "x` and on\n" + END + "\n\nanswer"
++        self.check(text, "plan call `" + END + "x` and on\n", "answer")
++
+     def test_no_quote_at_all(self):
+         self.check("plan" + END + "answer", "plan", "answer")
+         self.check("Simple.\n" + END + "\n\n2", "Simple.\n", "2")
