@@ -33,6 +33,8 @@
 
 两套配置共用 512K INT8 KV、DFlash2 Q4 草稿、20,480 个显存 KV 槽和 1,000 个专家显存槽。SC117 首片与视觉投影器的来源、版本和 SHA-256 见 [Q4 制品清单](model-artifacts.json)。
 
+- **内存与 WSL2 建议**：WSL2 分配 **24 GB** 内存即可稳妥跑通全套 512K 流程；32 GB 主机推荐在 Windows 用户目录 `.wslconfig` 中将 WSL2 内存设为 **`26GB`** 左右（如 `memory=26GB`），既为 Windows 保留顺畅运行空间互不干扰，也让模型长上下文缓存跑得更宽松舒服。
+
 ## 本次更新：键精值压可选档与三项长对话稳态升级
 
 主推日用档继续采用 **512K INT8**，兼顾全档位读入速度与精度；本次同步新增 **K8V4 键精值压可选档** 与三项面向长时间服务运行的稳态更新，全部补丁（[qwen4-serve-stability.patch](patches/qwen4-serve-stability.patch)）、配置与实测记录随本仓库一并开源，并由 `scripts/build-q4.sh` 自动接入构建。
