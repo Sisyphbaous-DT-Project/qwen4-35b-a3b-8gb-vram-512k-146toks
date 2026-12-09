@@ -1,6 +1,8 @@
 # RTX 4070 Laptop 实测数据
 
-[键精值压（K8V4）六档实测](q4-k8v4-512k/README.md)收录 16K 至 512K 的 K8V4 混合精度 KV 对照数据、主机内存降幅、三处长文检索命中记录与原始 JSONL。
+[全池热晋（512K 全专家常驻 + 热槽直晋 + K8V4）与极速峰值实测](q4-512k-full-arena/README.md)收录 16K 至 512K 全六档 1,024-token 三方对比、日常对话/写代码/结构化编辑与极速峰值测试记录、以及脱敏后的引擎日志与原始 JSONL。
+
+[键精值压（K8V4）历史六档实测](q4-k8v4-512k/README.md)收录上一版 1,000 槽与 10.5 GiB 补集下的 16K 至 512K K8V4 对照数据与原始 JSONL。
 
 [跨块续驻](cross-chunk-kv-residency/README.md)收录 64K、256K、512K 的 INT8 KV 搬运载荷、逐请求记录、CUDA 字节校验和可复现实验脚本。
 

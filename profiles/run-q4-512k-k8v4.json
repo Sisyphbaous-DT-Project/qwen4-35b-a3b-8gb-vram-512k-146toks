@@ -14,7 +14,7 @@
     "--expert-profile",
     "@MODEL_ROOT@/expert-profile-iq4.bin",
     "--expert-cache",
-    "1000",
+    "1100",
     "--prefill",
     "2048",
     "--max-context",
@@ -35,15 +35,7 @@
     "0.55",
     "--prompt-cache-tail",
     "--ram-keep-gib",
-    "2",
-    "--resident-budget-gib",
-    "10.5",
-    "--adapt-every",
-    "12",
-    "--adapt-swaps",
-    "64",
-    "--adapt-decay",
-    "0.90"
+    "2"
   ],
   "gpu": [
     0

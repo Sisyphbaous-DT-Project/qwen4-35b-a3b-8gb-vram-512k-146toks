@@ -136,7 +136,7 @@ def start_windows(args):
         try:
             models = get_json(WINDOWS_URL + "/models", key, timeout=4)["data"]
             if any(model["id"] == variant["model"] and model["context_length"] == CONTEXT for model in models):
-                print(f"{variant['label']} + 512K INT8 已就绪：{WINDOWS_URL}，模型 {variant['model']}")
+                print(f"{variant['label']} + 512K 全池热晋（K8V4）已就绪：{WINDOWS_URL}，模型 {variant['model']}")
                 return
         except (OSError, ValueError, KeyError):
             pass
