@@ -1,5 +1,7 @@
 # RTX 4070 Laptop 实测数据
 
+[图文续聊快车道恢复（Cached-Image Text-Tail `layer-major` 实测）](layer-major-cached-image-tail/README.md)收录历史图片进缓存后纯文本长续聊恢复 `layer-major` 的 21K / 43K（65K 上下文）真机 A/B 测速（最高 +107.7% / 2.08×）与 11/11 边界验证记录。
+
 [全池热晋（512K 全专家常驻 + 热槽直晋 + K8V4）与极速峰值实测](q4-512k-full-arena/README.md)收录 16K 至 512K 全六档 1,024-token 三方对比、日常对话/写代码/结构化编辑与极速峰值测试记录、以及脱敏后的引擎日志与原始 JSONL。
 
 [键精值压（K8V4）历史六档实测](q4-k8v4-512k/README.md)收录上一版 1,000 槽与 10.5 GiB 补集下的 16K 至 512K K8V4 对照数据与原始 JSONL。

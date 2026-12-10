@@ -1,0 +1,70 @@
+--- a/engine/src/prefill/prefill.cpp
++++ b/engine/src/prefill/prefill.cpp
+@@ -8290,3 +8290,3 @@
+ 
+-int64_t Prefill::lm_prepare(int64_t n, std::string& why, int64_t cap) {
++int64_t Prefill::lm_prepare(int64_t n, std::string& why, bool has_img, int64_t cap) {
+     Impl& m = *impl_;
+@@ -8318,3 +8318,3 @@
+     }
+-    if (embd_rows != nullptr) { why = "an image prompt"; return 0; }
++    if (embd_rows != nullptr && (split || has_img)) { why = "an image prompt"; return 0; }
+     // features of run_impl this walk does not carry: KVA's approximate late layers (a prompt that wants them takes the chunk-major path, which has it).
+@@ -8469,3 +8469,3 @@
+ // A layer split: every stage gets the same super-chunk (the smallest any of them fits), re-sized until they agree.
+-int64_t Prefill::lm_prepare_chain(int64_t n, std::string& why) {
++int64_t Prefill::lm_prepare_chain(int64_t n, std::string& why, bool has_img) {
+     // a later stage's hand_in_ still points at the last chunk a chunk-major prompt handed it (run_impl never clears it):
+@@ -8487,3 +8487,3 @@
+             if (lb.S > 0) p->lm_release();
+-            const int64_t s = p->lm_prepare(n, why, cap);
++            const int64_t s = p->lm_prepare(n, why, has_img, cap);
+             if (s <= 0) {
+@@ -8507,3 +8507,3 @@
+                 p->lm_release();
+-                if (p->lm_prepare(n, why, even) != even) {
++                if (p->lm_prepare(n, why, has_img, even) != even) {
+                     if (p != this)
+@@ -8549,3 +8549,3 @@
+     struct ForceOff { Prefill* h; ~ForceOff() { for (Prefill* q = h; q != nullptr; q = q->next_) q->lm_force_ = false; } } force_off{this};
+-    if (lm_prepare_chain(total, why) <= 0) { err = "prefill: multi-prompt read declined: " + why; return false; }
++    if (lm_prepare_chain(total, why, embd_rows != nullptr) <= 0) { err = "prefill: multi-prompt read declined: " + why; return false; }
+     bool ok = lm_run(segs, 0, nullptr, err);
+@@ -9792,3 +9792,3 @@
+ 
+-bool Prefill::run(const int64_t* tokens, int64_t n, int64_t pos0, std::string& err) {
++bool Prefill::run(const int64_t* tokens, int64_t n, int64_t pos0, std::string& err, bool allow_cached_images) {
+ #if defined(STRATA_USE_HIP) || defined(STRATA_HIP_GFX906)
+@@ -9820,2 +9820,8 @@
+ #endif
++    bool has_img = embd_rows != nullptr;
++    if (has_img && allow_cached_images) {
++        has_img = false;
++        for (int64_t i = 0; i < n; ++i)
++            if (embd_rows[pos0 + i] != nullptr) { has_img = true; break; }
++    }
+     // layer-major prefill: STRATA_PREFILL_LAYER_MAJOR=1 / 0 win; unset, it is off everywhere (sm120_series.hpp prefill_layer_major_default: a layer split
+@@ -9840,3 +9846,3 @@
+         static int64_t off_in_row = 0;
+-        if (lm_prepare_chain(n, why) > 0) {
++        if (lm_prepare_chain(n, why, has_img) > 0) {
+             off_in_row = 0;
+--- a/engine/include/strata/prefill/prefill.hpp
++++ b/engine/include/strata/prefill/prefill.hpp
+@@ -224,3 +224,3 @@
+     /// first, -1 for none) and is advanced to the last two of these.
+-    bool run(const int64_t* tokens, int64_t n, int64_t pos0, std::string& err);
++    bool run(const int64_t* tokens, int64_t n, int64_t pos0, std::string& err, bool allow_cached_images = true);
+     /// SYCL: run eligible neighboring chunks together within this request's checkpoint bounds.
+@@ -359,4 +359,4 @@
+     // share one size); lm_prepare_chain sizes every stage of a split.
+-    int64_t lm_prepare(int64_t n, std::string& why, int64_t cap = 0);
+-    int64_t lm_prepare_chain(int64_t n, std::string& why);
++    int64_t lm_prepare(int64_t n, std::string& why, bool has_img, int64_t cap = 0);
++    int64_t lm_prepare_chain(int64_t n, std::string& why, bool has_img);
+     void lm_release_chain();
+--- a/engine/src/program/generate.cpp
++++ b/engine/src/program/generate.cpp
+@@ -21098 +21098 @@
+-                        run_ok = sp.run(ids.data() + q, r - q, q, e);
++                        run_ok = sp.run(ids.data() + q, r - q, q, e, admit_slot < 0);

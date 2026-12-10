@@ -30,6 +30,7 @@ Running a 35B MoE model at 512K context on an 8 GiB GPU typically forces a trade
   - **Elastic Draft Windowing**: Dynamically steps down the 8-token DFlash2 verification window and retries in-place under transient VRAM pressure, keeping long sessions uninterrupted.
   - **Code-Fence Boundary Guard**: Accurately separates reasoning-end markers from immediately adjacent Markdown triple-backtick code fences even across streamed chunk boundaries.
   - **Deterministic Cancel & Drain**: Fixes request queueing and cancel-flag reset ordering so client disconnects or stop signals halt generation cleanly without wasting decode budget.
+- **Cached-Image Text-Tail Layer-Major Recovery** ([qwen4-layer-major-cached-image-tail.patch](patches/qwen4-layer-major-cached-image-tail.patch), applied automatically by `scripts/build-q4.sh`): Replaces the request-wide `embd_rows != nullptr` gate in `lm_prepare()` with an active-range `[pos0, pos0 + n)` check in `Prefill::run()` while keeping the mRoPE table and multi-GPU / `run_multi` / batch-slot gates intact. Once historical images hit prefix cache, pure-text continuations jump from **744.9 → 1,485.3 tok/s (+99.4% / 2.00×)** at 21.6K fresh tokens and **715.2 → 1,485.8 tok/s (+107.7% / 2.08×, TTFT 60.22s → 28.97s)** at 42.9K fresh tokens (65K total context), with 5/5 exact image + marker recall. [Cached-Image Text-Tail Report](results/layer-major-cached-image-tail/README.md)
 
 ## Benchmarks
 
