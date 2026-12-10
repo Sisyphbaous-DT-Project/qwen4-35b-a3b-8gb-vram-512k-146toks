@@ -1,18 +1,20 @@
-# Qwen4-35B-A3B + Strata：8 GiB 显卡的 512K 全能超频日用档
+<p align="center"><b>简体中文</b> · <a href="README.en.md">English</a></p>
 
-**8 GiB 笔记本显卡、4-bit 主权重、单一 512K 日用主档——不用为速度砍上下文，也不用为长文忍受慢吐字。**
+# Qwen4-35B-A3B on 8GB VRAM + 32GB RAM：RTX 4070 Laptop 512K 全能日用档
+
+**8 GiB 笔记本显卡（RTX 4070 Laptop）+ 32 GiB 内存、4-bit（UD-IQ4_XS）MoE 主权重、单一 512K 长上下文日用主档——基于 Strata + DFlash2 投机解码 + K8V4 混合精度 KV 与全池热晋架构，不用为速度砍上下文，也不用为长文忍受慢吐字。**
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/kpi-banner-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/kpi-banner-light.svg">
-    <img alt="512K 单一主档极速峰值 146.4 tok/s、结构化代码编辑 127.2 tok/s、日常手写代码 77.7 tok/s、128K 弹性极限档峰值 147.7 tok/s、512K 满载生成 51.0 tok/s（+66.7%）" src="assets/kpi-banner-dark.svg" width="100%">
+    <img alt="Qwen4-35B-A3B 8GB VRAM 32GB RAM RTX 4070 Laptop 512K 单一主档极速峰值 146.4 tok/s、结构化代码编辑 127.2 tok/s、日常手写代码 77.7 tok/s、128K 弹性极限档峰值 147.7 tok/s、512K 满载生成 51.0 tok/s（+66.7%）" src="assets/kpi-banner-dark.svg" width="100%">
   </picture>
 </p>
 
-> 在 RTX 4070 Laptop 8 GiB + 32 GiB 内存上，**不缩水 512K 主档**一口气吞下 **522,913 token** 后依然保持 **51.0 tok/s** 流畅生成（较原版 **+66.7%**），预填充拉升至 **1,208.5 tok/s**，首字提速 **38.3 秒**，全六档 18 项长文检索 **100% 精确命中**，全程 **零专家磁盘读取**、**零 Swap 读入**。
+> 在 **RTX 4070 Laptop 8 GiB + 32 GiB DDR5（WSL2 26 GiB）** 上本地部署 **Qwen4-35B-A3B**，**不缩水 512K 单一主档**一口气吞下 **522,913 token** 后依然保持 **51.0 tok/s** 流畅生成（较原版 **+66.7%**），预填充拉升至 **1,208.5 tok/s**，首字提速 **38.3 秒**，全六档 18 项长文检索 **100% 精确命中**，全程 **零专家磁盘读取（`expert_file_reads = 0`）**、**零 Swap 读入（`pswpin = 0`）**，提供完整 **OpenAI 兼容 API** 与多模态视觉支持。
 
-[快速上手](#构建与准备-q4-权重) · [512K 新主档配置](profiles/run-q4-sc117-512k-vision.json) · [128K 极限档配置](profiles/run-q4-sc117-128k-turbo.json) · [全池热晋完整实测](results/q4-512k-full-arena/README.md) · [测试说明与复现口径](#测试说明与复现口径)
+[English README](README.en.md) · [快速上手](#构建与准备-q4-权重) · [512K 新主档配置](profiles/run-q4-sc117-512k-vision.json) · [128K 极限档配置](profiles/run-q4-sc117-128k-turbo.json) · [全池热晋完整实测](results/q4-512k-full-arena/README.md) · [测试说明与复现口径](#测试说明与复现口径)
 
 ---
 
