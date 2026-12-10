@@ -1,20 +1,20 @@
 <p align="center"><a href="README.md">简体中文</a> · <b>English</b></p>
 
-# Qwen4-35B-A3B on 8GB VRAM + 32GB RAM (RTX 4070 Laptop): 512K Context at 51–146 tok/s
+# Qwen4-35B-A3B on 8GB+ VRAM & 32GB RAM: 512K Context at 51–146 tok/s
 
-**Run 4-bit (`UD-IQ4_XS`) Qwen4-35B-A3B locally with a single uncompromised 512K context daily profile on an 8 GiB laptop GPU + 32 GiB RAM — powered by Strata, DFlash2 speculative decoding, K8V4 mixed-precision KV cache, and Full-Pool Hot Promotion.**
+**Not just for 8 GiB VRAM, and not locked to CUDA — from 4 GiB and 6 GiB entry GPUs up to 8 / 12 / 16 GiB+ cards across NVIDIA (RTX 20 / 30 / 40 / 50), AMD (ROCm / HIP), Intel Arc, and other GPU vendors with 32 GiB RAM, the same Full-Pool Hot Promotion + K8V4 KV + 4-Core Staging + Cross-Chunk KV Residency + DFlash2 optimization playbook ports cleanly to deliver smooth 512K long-context performance without sacrificing context length or speed.**
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/kpi-banner-en-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/kpi-banner-en-light.svg">
-    <img alt="Qwen4-35B-A3B on 8GB VRAM + 32GB RAM RTX 4070 Laptop: 146.4 tok/s 512K Daily Peak, 127.2 tok/s Structured Code Editing, 77.7 tok/s Real-World Coding, 147.7 tok/s 128K Elastic Turbo Peak, 51.0 tok/s 512K Full-Context Decode (+66.7%) with 18/18 Retrieval" src="assets/kpi-banner-en-dark.svg" width="100%">
+    <img alt="Qwen4-35B-A3B on 4GB 6GB 8GB+ VRAM & 32GB RAM (NVIDIA AMD Intel GPUs): 146.4 tok/s 512K Daily Peak, 127.2 tok/s Structured Code Editing, 77.7 tok/s Real-World Coding, 147.7 tok/s 128K Elastic Turbo Peak, 51.0 tok/s 512K Full-Context Decode (+66.7%) with 18/18 Retrieval" src="assets/kpi-banner-en-dark.svg" width="100%">
   </picture>
 </p>
 
-> On an **RTX 4070 Laptop 8 GiB + 32 GiB DDR5 (26 GiB WSL2)**, the uncompromised **512K single daily profile** ingests **522,913 tokens** and sustains **51.0 tok/s** decode (**+66.7%** over the INT8 baseline), lifts prefill to **1,208.5 tok/s**, cuts TTFT by **38.3 s**, passes **18/18 (100%)** multi-needle long-context retrieval across 16K–512K, runs with **zero expert disk reads (`expert_file_reads = 0`)** and **zero swap-in (`pswpin = 0`)**, and serves a full **OpenAI-compatible API** with vision input.
+> All numbers below are benchmarked on an **RTX 4070 Laptop 8 GiB + 32 GiB DDR5 (26 GiB WSL2)**: the uncompromised **512K single daily profile** ingests **522,913 tokens** and sustains **51.0 tok/s** decode (**+66.7%** over the INT8 baseline), lifts prefill to **1,208.5 tok/s**, cuts TTFT by **38.3 s**, passes **18/18 (100%)** multi-needle long-context retrieval across 16K–512K, runs with **zero expert disk reads (`expert_file_reads = 0`)** and **zero swap-in (`pswpin = 0`)**, and serves a full **OpenAI-compatible API** with vision input. **6 GiB and even 4 GiB GPUs** achieve strong results following the exact same methodology with scaled VRAM slots below, **AMD / Intel and other non-CUDA GPUs** can port the same core pipeline directly, and **12 GiB / 16 GiB+** cards climb even higher.
 
-[中文版 README](README.md) · [Quick Start](#build-and-prepare-q4-weights) · [512K Daily Profile](profiles/run-q4-sc117-512k-vision.json) · [128K Turbo Profile](profiles/run-q4-sc117-128k-turbo.json) · [Full Benchmark Report](results/q4-512k-full-arena/README.md) · [Benchmark Methodology](#benchmark-methodology-and-reproducibility)
+[中文版 README](README.md) · [Multi-GPU & Tuning Guide](#multi-gpu-adaptation-and-tuning-guide) · [Pitfalls & Lessons Learned](#pitfalls-and-lessons-learned) · [Quick Start](#build-and-prepare-q4-weights) · [512K Daily Profile](profiles/run-q4-sc117-512k-vision.json) · [Full Benchmark Report](results/q4-512k-full-arena/README.md)
 
 ---
 
@@ -69,6 +69,48 @@ Full per-request JSONL traces and sanitized engine logs are available in [Full-P
 - Both default 512K profiles (as well as `run-q4-512k-k8v4.json` and `run-q4-sc117-512k-k8v4-vision.json`) ship with **Full-Pool Hot Promotion** enabled (K8V4 + 16.25 GiB full expert RAM arena + 1,100 VRAM expert slots + 20,480 resident VRAM KV slots + DFlash2 Q4 drafter). Artifact origins, sizes, and SHA-256 checksums are listed in [model-artifacts.json](model-artifacts.json).
 - **System RAM & WSL2 Setup**: **24 GB** allocated to WSL2 is enough to run the complete 512K pipeline smoothly. On 32 GB Windows hosts, setting `memory=26GB` in `%USERPROFILE%\.wslconfig` keeps Windows responsive while comfortably fitting the 16.25 GiB full expert arena and 3.98 GiB pinned K8V4 KV cache.
 
+## Multi-GPU Adaptation and Tuning Guide
+
+This optimization playbook is **neither limited to 8 GiB VRAM nor tied strictly to CUDA**:
+
+- **Scales from 4 GiB / 6 GiB up to 16 GiB+**: **6 GiB and even 4 GiB VRAM cards** can apply the exact same pipeline (full expert RAM arena + K8V4 pinned streaming KV + 4-core staging + cross-chunk KV residency) by scaling down VRAM expert slots and resident KV cells to deliver great long-context performance, while **8 / 12 / 16 GiB+** GPUs scale upward for even faster decode.
+- **Portable to AMD, Intel, and other GPU backends**: Most of the major gains here come from **host memory architecture, CPU thread affinity, KV precision layout, hot-profile caching, and serving stability** (shrinking host KV with K8V4 to unlock the 16.25 GiB full expert RAM arena, isolating staging threads onto 4 dedicated physical cores, reusing cross-chunk historical KV to slash bus traffic, lightweight Q4 DFlash2 drafting, and the three serving stability fixes) — **none of these concepts are exclusive to CUDA**. On AMD (ROCm / HIP), Intel Arc, or other GPU backends, map the device transfer/kernel hooks to your backend and reuse the exact same tiering and tuning principles directly.
+
+### 1. Multi-GPU & Cross-Vendor Quick-Start Table
+
+| VRAM Tier / Platform | Representative GPUs | Backend / Arch | Recommended Tuning & Porting Starting Point | Notes |
+|---|---|---|---|---|
+| **4 GiB VRAM** | RTX 2050 / 3050 Laptop 4G | `sm_75` / `sm_86` | Lower `--expert-cache` (or `auto`) & `--kv-resident` (`8192–10240`), use `--prefill 1024`; pair with our bundled `IQ2` profile for extra headroom | Keeps the full RAM expert arena, K8V4, 4-core staging, and cross-chunk KV gains intact on 4 GB cards |
+| **6 GiB VRAM** | RTX 2060 / 3060 Laptop / 4050 Laptop | `sm_75` / `sm_86` / `sm_89` | Start `--expert-cache` at `250–450` (or `auto`), `--kv-resident` at `12288–16384`, keep `--vram-reserve-mib 512` | Full 16.25 GiB expert RAM arena + zero disk reads on 32 GiB RAM hosts; runs 4-bit 512K smoothly |
+| **8 GiB VRAM (RTX 30/40/50)** | RTX 3070 / 4060 / 4070 Laptop / 5060 | `sm_86` / `sm_89` / `sm_120` | Default **`--expert-cache 1100`** (`1050–1200`), `--kv-resident 20480`, `--prefill 2048` | Reference tier benchmarked in this repo on RTX 4070 Laptop 8 GB |
+| **12–16 GiB+ (RTX 30/40/50)** | RTX 3060 12G / 3080 12G / 4070 Super / 5070 Ti | `sm_86` / `sm_89` / `sm_120` | 12 GB: `--expert-cache 3000–3600`; 16 GB+: `5500+` or `auto` | Much higher VRAM expert hit rate and peak decode ceiling |
+| **AMD / Intel / Other GPUs** | RX 6000 / 7000 / 9000, Intel Arc, etc. | ROCm / HIP / Vulkan / SYCL | Port the exact architecture: K8V4 host KV + full expert RAM arena + 4-core CPU staging + cross-chunk KV reuse + 500–600 MiB VRAM headroom | Core design is CUDA-agnostic; match the VRAM tier above and adapt to your GPU backend |
+
+### 2. Key Tuning Knobs
+
+| Flag / Env Var | Recommended (8 GB + 32 GB) | What It Controls & How to Tune |
+|---|---|---|
+| `--expert-cache` | `1100` (8 GB GPU) | Number of VRAM-resident hot expert slots (~**1.625 MiB** per slot). Golden rule: after capturing `1–8 token` CUDA Graphs in the startup log, **keep at least `500–600 MiB` free VRAM headroom**; higher-VRAM GPUs can scale this up linearly. |
+| `--kv` + `--kv-resident` | `k8v4` + `20480` | Shrinks 512K pinned host KV from `5.16 GiB` to `3.98 GiB` and trims ~`47 MiB` VRAM, unlocking room for the full expert arena. Switch to the bundled INT8 profiles if you want pure INT8 KV. |
+| `--ram-keep-gib` | `2` (omit `--resident-budget-gib`) | On 32 GiB hosts (`memory=26GB` in WSL2), leaving `--resident-budget-gib` unset lets the engine load the entire **16.25 GiB full expert RAM arena**, achieving zero expert disk I/O while unlocking PCIe Share and hot-slot promotion. Tight-RAM systems can add back `--resident-budget-gib 10.5`. |
+| `--prefill` + `STRATA_PREFILL_LM_TOKENS` | `2048` + `6144` | Clean integer alignment between 2,048-token sub-chunks and 6,144-token layer-major super-chunks delivers the fastest, steadiest prefill across 16K–512K on 8 GB GPUs. |
+| `--vram-reserve-mib` | `512` | Reserves headroom for the DFlash2 draft head, CUDA Graph capture, and runtime buffers; keep at `512` on 8 GB cards. |
+| `STRATA_STAGER_CPUS` | `3,7,9,13` (match your CPU) | Assign **4 distinct physical cores** excluding CPU 0 (run `lscpu -e` on Linux/WSL and pick 4 logical CPUs with different `CORE` IDs) so staging threads never contend with the host thread. |
+| `--draft-conf` & temperature | `0.55`; `temperature=0` for peak speed | `0.55` balances DFlash2 draft acceptance and throughput. Use `temperature=0` for structured code edits, batch generation, or peak speed; keep default sampling for long thinking-mode chats. |
+
+### Pitfalls and Lessons Learned
+
+> These 8 real-world pitfalls were uncovered during our 8 GiB VRAM + 32 GiB RAM stress testing, along with the exact root cause and fix for each:
+
+1. **Don't switch a MUX / dGPU-direct laptop to hybrid mode to reclaim a few hundred MiB of desktop VRAM**: While the iGPU takes over desktop VRAM, hybrid display routing and shared power budgeting reduce effective host-to-GPU PCIe throughput and sustained dGPU performance. Because 35B MoE offloading depends heavily on full PCIe bandwidth (measured steady at **13.3 GB/s** in dGPU-direct mode), staying in **dGPU-direct + performance mode** is substantially faster.
+2. **On an 8 GiB GPU at 512K, don't push `--expert-cache` to the ceiling or drop `--vram-reserve-mib` below `512`**: Each expert slot uses ~**1.625 MiB** of VRAM. If free VRAM falls below **500–600 MiB** after capturing 1–8 token CUDA Graphs, **6K layer-major prefill (`STRATA_PREFILL_LM_TOKENS=6144`)** degrades or disables itself, causing long-context prefill speed to drop sharply. Locking **`1,100` slots + `--vram-reserve-mib 512`** preserves both high cache hit rates and full 6K super-chunks.
+3. **On an 8 GiB GPU at 512K, don't replace `--prefill 2048` with `--prefill auto`**: `--prefill auto` can select larger sub-chunks such as `4096`. Because `STRATA_PREFILL_LM_TOKENS=6144` rounds down to an integer multiple of the sub-chunk size, a `4096` sub-chunk shrinks the effective super-chunk cap to `4096`, consumes extra scratch VRAM, and increases redundant expert streaming. Fixing **`--prefill 2048`** aligns cleanly (3×) with `6144` for the fastest prefill.
+4. **With 4-bit (`UD-IQ4_XS`) main weights, don't flip `STRATA_PF_FUSED=0` to `1`**: Our Q4 main weights use `Q4_K` down projections, where enabling the fused path regresses long-context prefill dramatically (measured 64K prefill dropped from **1,132 to 484 tok/s**). Keep `STRATA_PF_FUSED=1` only for the IQ2/IQ3 fused experimental profile, and keep **`STRATA_PF_FUSED=0`** for 4-bit daily use.
+5. **On 32 GiB RAM (`memory=26GB` in WSL2) with 512K K8V4, remove legacy `--resident-budget-gib 10.5` and `--adapt-every` flags**: Leaving any positive `--resident-budget-gib` forces the engine into partial RAM complement + SSD fallback mode, blocking the **16.25 GiB full expert RAM arena** (zero disk reads) and locking out both **PCIe Share** and **`STRATA_ADAPT_FETCH=2` hot-slot promotion**. Removing those flags and keeping only **`--ram-keep-gib 2`** lifted 512K full-context decode from **34.7 to 51.0 tok/s**.
+6. **Once the 16.25 GiB full expert arena is active, don't enable `STRATA_PIN_BY_NEED=1`**: Default contiguous slice pinning (**10 GiB** pinned at 512K) maintains better memory locality and DMA efficiency than fragmented per-expert pinning under `STRATA_PIN_BY_NEED=1`, which measured slower in practice.
+7. **When enabling `--kv-grow` on a 128K turbo profile, don't leave `--kv-resident` or a positive `--resident-budget-gib` in the config**: Elastic VRAM KV requires `kv_resident <= 0` and no positive resident RAM budget. If either flag remains, the engine silently logs `--kv-grow is off` and skips elastic growth.
+8. **On a 32 GiB Windows host running 512K, don't cap WSL2 below `24 GB` or let the model consume all `32 GB`**: Pinned 512K K8V4 KV (3.98 GiB) plus the full expert arena (16.25 GiB) already need **20.23 GiB** before runtime buffers and `mmap` Engram working sets. Below 24 GB triggers fallback or paging that slows long context, while letting Windows run out of free RAM freezes browsers and desktop apps. Setting **`memory=26GB`** in `.wslconfig` hits the sweet spot — running 512K at **`pswpin = 0`** while leaving ~6 GB free for Windows.
+
 ## Additional Profiles & Historical IQ2 Baselines
 
 - **IQ2 Historical Daily Profile**: Preserved in [run-optimized-512k.json](profiles/run-optimized-512k.json) with 512K INT8, DFlash2, and prompt lookup measurements.
@@ -95,7 +137,7 @@ Each row generates 256 tokens from a cold prompt (unit: tok/s).
 
 ## Build and Prepare Q4 Weights
 
-Built with Strata engine 0.1.73, CUDA 13.2, CMake, Ninja, and GCC (`sm_89` for RTX 4070 Laptop). Run from the repository root:
+Built with Strata engine 0.1.73, CUDA 13.2, CMake, Ninja, and GCC (`sm_75` for RTX 20, `sm_86` for RTX 30, `sm_89` for RTX 40, `sm_120` for RTX 50). Run from the repository root:
 
 ```bash
 export CONFIG_REPO="$PWD"

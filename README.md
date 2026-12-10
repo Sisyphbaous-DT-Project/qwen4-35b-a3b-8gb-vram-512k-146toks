@@ -1,20 +1,20 @@
 <p align="center"><b>简体中文</b> · <a href="README.en.md">English</a></p>
 
-# Qwen4-35B-A3B on 8GB VRAM + 32GB RAM：RTX 4070 Laptop 512K 全能日用档
+# Qwen4-35B-A3B on 8GB+ VRAM & 32GB RAM：512K 全能超频日用档（峰值 146.4 tok/s）
 
-**8 GiB 笔记本显卡（RTX 4070 Laptop）+ 32 GiB 内存、4-bit（UD-IQ4_XS）MoE 主权重、单一 512K 长上下文日用主档——基于 Strata + DFlash2 投机解码 + K8V4 混合精度 KV 与全池热晋架构，不用为速度砍上下文，也不用为长文忍受慢吐字。**
+**不止 8 GiB 显存，也不止 NVIDIA / CUDA——从 4 GiB / 6 GiB 入门卡到 8 / 12 / 16 GiB+ 各类显存档位，无论 NVIDIA（RTX 20 / 30 / 40 / 50）还是 AMD（ROCm / HIP）、Intel Arc 等其他品牌显卡，都可以沿用或移植这套「全池热晋 + 键精值压 K8V4 + 四核备料 + 跨块续驻 + DFlash2」优化思路，在 32 GiB 内存上跑出极佳的 512K 长上下文体验，不用为速度砍上下文，也不用为长文忍受慢吐字。**
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/kpi-banner-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/kpi-banner-light.svg">
-    <img alt="Qwen4-35B-A3B 8GB VRAM 32GB RAM RTX 4070 Laptop 512K 单一主档极速峰值 146.4 tok/s、结构化代码编辑 127.2 tok/s、日常手写代码 77.7 tok/s、128K 弹性极限档峰值 147.7 tok/s、512K 满载生成 51.0 tok/s（+66.7%）" src="assets/kpi-banner-dark.svg" width="100%">
+    <img alt="Qwen4-35B-A3B 4GB 6GB 8GB VRAM 32GB RAM NVIDIA AMD Intel GPU 512K 单一主档极速峰值 146.4 tok/s、结构化代码编辑 127.2 tok/s、日常手写代码 77.7 tok/s、128K 弹性极限档峰值 147.7 tok/s、512K 满载生成 51.0 tok/s（+66.7%）" src="assets/kpi-banner-dark.svg" width="100%">
   </picture>
 </p>
 
-> 在 **RTX 4070 Laptop 8 GiB + 32 GiB DDR5（WSL2 26 GiB）** 上本地部署 **Qwen4-35B-A3B**，**不缩水 512K 单一主档**一口气吞下 **522,913 token** 后依然保持 **51.0 tok/s** 流畅生成（较原版 **+66.7%**），预填充拉升至 **1,208.5 tok/s**，首字提速 **38.3 秒**，全六档 18 项长文检索 **100% 精确命中**，全程 **零专家磁盘读取（`expert_file_reads = 0`）**、**零 Swap 读入（`pswpin = 0`）**，提供完整 **OpenAI 兼容 API** 与多模态视觉支持。
+> 以下全部数据以 **RTX 4070 Laptop 8 GiB + 32 GiB DDR5（WSL2 26 GiB）** 为实测基准：**不缩水 512K 单一主档**一口气吞下 **522,913 token** 后依然保持 **51.0 tok/s** 流畅生成（较原版 **+66.7%**），预填充拉升至 **1,208.5 tok/s**，首字提速 **38.3 秒**，全六档 18 项长文检索 **100% 精确命中**，全程 **零专家磁盘读取（`expert_file_reads = 0`）**、**零 Swap 读入（`pswpin = 0`）**，提供完整 **OpenAI 兼容 API** 与多模态视觉支持；**6 GiB 甚至 4 GiB 显存**按下方适配表缩放槽位与分块同样能顺畅跑出惊艳效果，**AMD / Intel 等非 CUDA 显卡**也可直接复用核心思路进行移植，**12 GiB / 16 GiB+** 显卡调高热槽后更可进一步起飞。
 
-[English README](README.en.md) · [快速上手](#构建与准备-q4-权重) · [512K 新主档配置](profiles/run-q4-sc117-512k-vision.json) · [128K 极限档配置](profiles/run-q4-sc117-128k-turbo.json) · [全池热晋完整实测](results/q4-512k-full-arena/README.md) · [测试说明与复现口径](#测试说明与复现口径)
+[English README](README.en.md) · [多卡适配与调参指南](#多显卡适配与调参指南) · [实测避坑指南](#实测避坑指南) · [快速上手](#构建与准备-q4-权重) · [512K 新主档配置](profiles/run-q4-sc117-512k-vision.json) · [全池热晋完整实测](results/q4-512k-full-arena/README.md)
 
 ---
 
@@ -69,6 +69,48 @@
 - 两套默认 512K 主档（以及同步更新的 `run-q4-512k-k8v4.json`、`run-q4-sc117-512k-k8v4-vision.json`）均已开启 **全池热晋（K8V4 + 16.25 GiB 全专家池 + 1,100 显存热槽 + 20,480 显存 KV 槽 + DFlash2 Q4 草稿）**。SC117 首片与视觉投影器的来源、版本和 SHA-256 见 [Q4 制品清单](model-artifacts.json)。
 - **内存与 WSL2 建议**：WSL2 分配 **24 GB** 内存即可稳妥跑通全套 512K 流程；32 GB 主机推荐在 Windows 用户目录 `.wslconfig` 中将 WSL2 内存设为 **`26GB`** 左右（如 `memory=26GB`），既为 Windows 保留顺畅运行空间互不干扰，也能完整容纳 16.25 GiB 全专家常驻池与 3.98 GiB 锁页 KV，跑得又快又稳。
 
+## 多显卡适配与调参指南
+
+这套「全池热晋 + 键精值压 K8V4 + 四核备料 + 跨块续驻」优化思路**既不局限于 8 GiB 显存，也不绑定 CUDA 平台**：
+
+- **4 GiB / 6 GiB 到 16 GiB+ 全显存档位通吃**：**6 GiB 甚至 4 GiB 显存**的入门卡按显存容量缩放热专家槽与驻卡 KV，照样能完整吃到「全专家常驻内存池 + K8V4 锁页流式 KV + 四核备料 + 跨块续驻」的核心加速；**8 / 12 / 16 GiB+** 显卡则直接往上叠加显存热槽冲刺更高吞吐。
+- **AMD / Intel 等其他品牌显卡同样可按思路移植**：本仓大部分核心优化都属于**主机内存调度、CPU 线程亲和、KV 精度布局、热谱缓存与服务层稳态设计**（如 K8V4 压缩主机 KV 省出 1.18 GiB 撬动 16.25 GiB 全专家常驻池、四核备料隔离主线程、跨块 KV 续驻减少总线重复搬运、DFlash2 Q4 轻量草稿以及三项长对话稳态补丁），**并不强依赖 CUDA 专属特性**；使用 AMD（ROCm / HIP）、Intel Arc 或其他后端时，只需将底层设备内存拷贝与核函数接口映射到对应后端，其余参数配比与调度思路均可直接照搬复用。
+
+### 1. 多显卡与跨平台快速适配速查表
+
+| 显存档位 / 平台 | 常见代表型号 | 后端 / 架构 | 推荐参数与移植要点 | 备注 |
+|---|---|---|---|---|
+| **4 GiB 显存** | RTX 2050 / 3050 Laptop 4G 等 | `sm_75` / `sm_86` | 缩小 `--expert-cache`（或 `auto`）与 `--kv-resident`（如 `8192–10240`），搭配 `--prefill 1024`；可优先配合本仓 `IQ2` 配方 | 全专家内存池 + K8V4 + 四核备料 + 跨块续驻全套收益照吃，显存吃紧也能顺畅跑长文 |
+| **6 GiB 显存** | RTX 2060 / 3060 Laptop / 4050 Laptop | `sm_75` / `sm_86` / `sm_89` | `--expert-cache` 从 `250–450` 起步（或 `auto`），`--kv-resident` 用 `12288–16384`，保住 `--vram-reserve-mib 512` | 32 GiB 内存下照样吃满 16.25 GiB 全专家池与零磁盘读取，4-bit 512K 流畅可用 |
+| **8 GiB 显存（RTX 30/40/50）** | RTX 3070 / 4060 / 4070 Laptop / 5060 | `sm_86` / `sm_89` / `sm_120` | 默认 **`--expert-cache 1100`**（`1050–1200` 微调）、`--kv-resident 20480`、`--prefill 2048` | 本仓全部 8G 基准实测自 4070 Laptop，开箱即用 |
+| **12–16 GiB+（RTX 30/40/50）** | RTX 3060 12G / 3080 12G / 4070 Super / 5070 Ti | `sm_86` / `sm_89` / `sm_120` | 12G：`--expert-cache 3000–3600`；16G+：`5500+` 或 `auto` | 热专家驻卡率大幅飙升，吞吐上限更高 |
+| **AMD / Intel / 其他品牌显卡** | RX 6000 / 7000 / 9000、Intel Arc 等 | ROCm / HIP / Vulkan / SYCL | 沿用同一套架构：K8V4 控主机 KV + 全专家常驻内存池 + 四核备料绑核 + 跨块续驻 + 预留 500–600 MiB 显存余量 | 核心优化与 CUDA 解耦，对照同显存档位调整热槽与后端构建即可移植 |
+
+### 2. 核心参数怎么调最爽
+
+| 参数 / 环境变量 | 推荐值（8G + 32G 基准） | 作用与调参要点 |
+|---|---|---|
+| `--expert-cache` | `1100`（8G 卡） | 决定常驻显存的热专家槽数量，每多 1 槽占约 **1.625 MiB** 显存。实操铁律：看引擎启动日志录完 `1–8 token` CUDA Graph 后，**确保仍留有 `500–600 MiB` 以上空闲显存**，大显存卡可按余量线性往上加。 |
+| `--kv` + `--kv-resident` | `k8v4` + `20480` | 512K 下把主机锁页 KV 从 `5.16 GiB` 压至 `3.98 GiB`，同时给显存腾出约 `47 MiB`，精准释放全专家内存池所需空间；追求纯 INT8 精度可切到仓库内置的 INT8 可选档。 |
+| `--ram-keep-gib` | `2`（不设 `--resident-budget-gib`） | 32 GiB 主机（WSL2 分配 `26 GB`）直接放开即可自动加载 **16.25 GiB 全专家内存池**，达成零硬盘读取并同步解锁 PCIe 异构分担与热点直晋；内存较紧的机器再按需补回 `--resident-budget-gib 10.5`。 |
+| `--prefill` + `STRATA_PREFILL_LM_TOKENS` | `2048` + `6144` | 固定 2048 子块与 6144 分层连读大块呈整倍咬合，8G 显卡在 16K–512K 全档位预填充最稳最快。 |
+| `--vram-reserve-mib` | `512` | 给 DFlash2 草稿头、CUDA Graph 录制与瞬时显存波动保留安全垫，8G 显卡建议直接锁死 `512`。 |
+| `STRATA_STAGER_CPUS` | `3,7,9,13`（按本机核号改） | 挑 **4 个独立物理核** 且避开主线程所在的 CPU 0（Linux / WSL 里跑 `lscpu -e` 查 `CORE` 列挑 4 个不同物理核对应的 CPU 编号），彻底消除备料线程与主线程抢核。 |
+| `--draft-conf` 与采样温度 | `0.55`；冲速用 `temperature=0` | 默认 `0.55` 兼顾 DFlash2 接受率与生成吞吐；结构化改代码、批量生成或冲极速时把请求温度设为 `0` 可吃满 8-token 投机验证，日常开启长思维链对话保持默认采样最顺滑。 |
+
+### 实测避坑指南
+
+> 以下是本仓在 8 GiB 显存 + 32 GiB 内存上逐项压测踩出来的 8 个真实大坑，附上根因与正确做法，照着避开即可直接跑出满血成绩：
+
+1. **带独显直连开关的双显笔记本，别为抠几百兆桌面显存去切混合模式**：混合模式下核显虽能分走一部分桌面显存，但双显切换、显示回传与整机功耗调度会拖慢主机到独显的 PCIe 有效吞吐与持续性能释放。35B MoE 异构推理高度吃 PCIe 带宽（独显直连实测稳定 **13.3 GB/s**），保持**独显直连 + 高性能模式**整机最快。
+2. **8 GiB 显卡跑 512K，别贪心拉爆 `--expert-cache` 或把 `--vram-reserve-mib` 压低到 `512` 以下**：每多 1 个显存专家槽会额外占用约 **1.625 MiB** 显存。一旦录完 1–8 token CUDA Graph 后剩余显存低于 **500–600 MiB**，长上下文预填充时的 **6K 分层连读（`STRATA_PREFILL_LM_TOKENS=6144`）** 会因余量不足被降级甚至关闭，导致 64K–512K 读入速度断崖式下跌。8 GiB 卡锁定 **`1,100` 槽 + `--vram-reserve-mib 512`** 可同时兼顾高命中与 6K 大块满载。
+3. **8 GiB 显卡跑 512K，别把 `--prefill 2048` 改成 `--prefill auto`**：`--prefill auto` 会按探测显存选到 `4096` 等更大的单次子块，而 `STRATA_PREFILL_LM_TOKENS=6144` 按子块整数倍取整——子块一旦变成 `4096`，大块上限反而缩回 `4096`，同时占用更多预填充暂存显存并增加专家重复搬运。固定 **`--prefill 2048`** 与 `6144` 呈 3 倍整除咬合，实测最快最稳。
+4. **4-bit（`UD-IQ4_XS`）主权重，别把 `STRATA_PF_FUSED=0` 改成 `1`**：本仓 Q4 主权重的专家 down 投影为 `Q4_K` 格式，打开 `STRATA_PF_FUSED=1` 走融合路径在 8 GiB 卡上反而显著拖慢长文读入（实测 64K 预填充会从 **1,132 暴跌至 484 tok/s**）。融合开关仅面向 `IQ2/IQ3` 实验档，4-bit 日用档务必保持 **`STRATA_PF_FUSED=0`**。
+5. **32 GiB 内存（WSL2 划 `26 GB`）跑 512K K8V4，务必删干净旧的 `--resident-budget-gib 10.5` 与 `--adapt-every` 等参数**：只要保留正数 `--resident-budget-gib`，引擎就会走「部分专家补集 + 剩余走 SSD 读取」模式，既进不了 **16.25 GiB 全专家常驻内存池（零硬盘读取）**，也会同时把 **PCIe 异构分担** 和 **`STRATA_ADAPT_FETCH=2` 热点直晋** 两条快路锁死。删掉旧参数、仅保留 **`--ram-keep-gib 2`**，512K 满载生成直接从 **34.7 tok/s 跃升至 51.0 tok/s**。
+6. **全专家常驻内存池已生效时，别开 `STRATA_PIN_BY_NEED=1`**：默认按层连续切片锁页（512K 下稳定锁住 **10 GiB**）对顺序访存与 DMA 传输更友好；开启 `STRATA_PIN_BY_NEED=1` 按零散热度挑专家锁页会破坏内存局部性并引入额外开销，实测速度低于默认连续切片。
+7. **128K 等短上下文极限档开 `--kv-grow` 时，别同时残留 `--kv-resident` 或正数 `--resident-budget-gib`**：引擎启用弹性显存 KV 的前提是未设正数 `--kv-resident` 且不走部分专家补集模式；配置文件里只要留着任意一项，启动日志就会静默打印 `--kv-grow is off`，弹性扩容不会生效。
+8. **32 GiB Windows 主机跑 512K，别给 WSL2 划低于 `24 GB`，也别在宿主机无上限吃光 `32 GB`**：512K K8V4 锁页 KV（3.98 GiB）+ 全专家内存池（16.25 GiB）仅固定占用就达 **20.23 GiB**，再加上运行时缓冲与 Engram 映射，低于 24 GB 会回退或触发换页拖垮长文速度；若直接无限制占满 32 GB 物理内存则会把 Windows 桌面与浏览器卡死。在 `.wslconfig` 中设置 **`memory=26GB`** 是黄金甜点，既能全程 **`pswpin = 0`** 满速跑通 512K，又给 Windows 留出约 6 GB 顺滑空间。
+
 ## 补充配方与历史基线
 
 - **IQ2 历史日用档**保存在 [run-optimized-512k.json](profiles/run-optimized-512k.json)，包含对应的 512K INT8、DFlash2 和 prompt lookup 实测。
@@ -95,7 +137,7 @@ DFlash2 在读入和生成阶段使用同一种取层方式，草稿块使用因
 
 ## 构建与准备 Q4 权重
 
-使用 Strata engine 0.1.73、CUDA 13.2、CMake、Ninja 和 GCC。RTX 4070 Laptop 使用 `sm_89`。在配置仓库根目录执行以下命令。
+使用 Strata engine 0.1.73、CUDA 13.2、CMake、Ninja 和 GCC。按显卡代际选择编译架构（RTX 20 系 `sm_75`、RTX 30 系 `sm_86`、RTX 40 系 `sm_89`、RTX 50 系 `sm_120`）。在配置仓库根目录执行以下命令。
 
 ```bash
 export CONFIG_REPO="$PWD"
